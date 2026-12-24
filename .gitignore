@@ -1,0 +1,7 @@
+*
+!.gitignore
+!index.html
+!projects.js
+!fonts/
+!fonts/WantedSansVariable.woff2
+!fonts/OFL.txt
