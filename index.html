@@ -51,8 +51,15 @@ footer .active{background:var(--ink);color:white}
 #edges{position:absolute;overflow:visible;pointer-events:none}
 #edges g{color:#656a6f}
 .frame,.card,.art{position:absolute;cursor:move}
-.frame{padding:0 26px;background:var(--sheet);box-shadow:inset 0 0 0 1px var(--line)}
-.frame:hover{box-shadow:inset 0 0 0 1px #aba9a4}
+.frame{padding:0 26px;background:var(--sheet)}
+/* Keep hover paint separate from the scaled text and controls. */
+:is(.frame,.card)::before{content:"";position:absolute;inset:0;border:1px solid var(--line);pointer-events:none}
+@media(hover:hover){
+ :is(.frame,.card):hover::before{border-color:#a6a49f}
+}
+:is(.frame,.card).featured::before{border-color:transparent}
+.frame:not(.selected) .resize{border-color:var(--line)}
+
 .group{height:75px;gap:14px}
 .num{color:var(--soft);font-weight:400;white-space:nowrap;max-width:30%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
 .frameFields{display:grid;grid-template-columns:29% 1fr;gap:14px}
@@ -62,7 +69,7 @@ footer .active{background:var(--ink);color:white}
 .group button,.card button,.cast>*{flex:none}
 .group>button{padding:6px 0}
 .resize{position:absolute;bottom:5px;right:5px;width:16px;height:16px;border:solid var(--soft);border-width:0 1px 1px 0;cursor:nwse-resize}
-.card{width:248px;background:white;padding:18px 17px 15px;box-shadow:inset 0 0 0 1px #16161616}
+.card{width:248px;background:white;padding:18px 17px 15px}
 .card p{margin:0;padding-right:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:15px;line-height:21px;word-break:keep-all;overflow-wrap:anywhere}
 .card p:empty{display:none}
 .card .notes{margin:9px 0 0;padding:0 0 0 17px;color:var(--accent);font-size:13px;line-height:19px;overflow-wrap:anywhere}
@@ -96,10 +103,6 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 .cast .chip{padding:0 4px}
 .cast{gap:4px;margin-left:-4px}
 .cast .add{position:sticky;right:0;margin-left:0;background:white;font-size:18px;line-height:21px;width:22px}
-@media(hover:hover){
- .card:not(:hover,:focus-within,.selected) .edit,.frame:not(:hover,:focus-within,.selected) :is(.resize,.group>button){opacity:0}
- .card:hover{box-shadow:inset 0 0 0 1px #93918b}
-}
 .selected,.linking :is(.frame,.card):hover,.frame.receiving{outline:2px solid var(--accent);outline-offset:2px}
 .frame.receiving{background:#eff2fb}
 .frame.selected{outline-offset:0}
@@ -152,9 +155,10 @@ input[type=checkbox]{width:auto;margin:0}
 .portrait{margin-bottom:18px;gap:8px}
 .portrait svg,.portrait img{width:64px;height:64px}
 .upload{border:1px solid var(--line)}
-@media(hover:none){.card:not(:hover,:focus-within,.selected) .edit{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
- .frame,.card,.art,#edges g,button{transition:opacity .18s,box-shadow .18s,background-color .12s,color .12s}
+ :is(.frame,.card)::before{transition:border-color .15s ease-out}
+ :is(.frame,.card){transition:opacity .18s}
+ .art,#edges g,button{transition:opacity .18s,box-shadow .18s,background-color .12s,color .12s}
  aside{animation:reveal .23s ease-out}
  @keyframes reveal{from{transform:translateX(36px);opacity:0}}
 }
