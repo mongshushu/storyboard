@@ -36,7 +36,8 @@ nav button{font-size:14px}
 nav button:focus-visible{outline-offset:-3px}
 .wordmark{font-size:24px;font-weight:700;letter-spacing:-.055em}
 footer{inset:auto 0 0;border-top:1px solid var(--line)}
-footer button{padding:10px 13px;font-size:14px;gap:8px}
+footer button{font-size:14px;gap:8px}
+footer button,.group>button,.card>.edit{padding:10px 13px}
 footer .active{background:var(--ink);color:white}
 #linker.active{background:var(--accent)}
 .tools{gap:4px}
@@ -67,14 +68,14 @@ footer .active{background:var(--ink);color:white}
 .group strong{font-size:28px;font-weight:600;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .group .row{max-width:32%;overflow:auto;flex:none;gap:5px}
 .group button,.card button,.cast>*{flex:none}
-.group>button{padding:6px 0}
+.group>button{margin-right:-13px}
 .resize{position:absolute;bottom:5px;right:5px;width:16px;height:16px;border:solid var(--soft);border-width:0 1px 1px 0;cursor:nwse-resize}
 .card{width:248px;background:white;padding:18px 17px 15px}
-.card p{margin:0;padding-right:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:15px;line-height:21px;word-break:keep-all;overflow-wrap:anywhere}
+.card p{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:15px;line-height:21px;word-break:keep-all;overflow-wrap:anywhere}
 .card p:empty{display:none}
 .card .notes{margin:9px 0 0;padding:0 0 0 17px;color:var(--accent);font-size:13px;line-height:19px;overflow-wrap:anywhere}
 .card .notes li::marker{font-size:11px}
-.card .copy{max-height:112px;overflow:auto;scrollbar-width:thin}
+.card .copy{margin-right:38px;max-height:112px;overflow:auto;scrollbar-width:thin}
 .card .copy:empty{display:none}
 textarea[name=notes]{color:var(--accent);line-height:1.55}
 .sceneExcerpt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
@@ -90,7 +91,7 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 }
 #viewArrow[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(max-width:450px){.tools button{padding:10px 5px}}
-.edit{position:absolute;right:7px;top:12px}
+.edit{position:absolute;right:5px;top:10px}
 .cast{margin-top:12px;overflow:auto;gap:11px;min-height:21px}
 .cast,.group .row{scrollbar-width:none}
 .avatar,.chip,.add{padding:0;gap:5px;font-size:13px}
@@ -165,7 +166,8 @@ input[type=checkbox]{width:auto;margin:0}
 @media(max-width:980px){
  header{padding-left:12px}
  footer{padding:0 12px}
- footer button{padding:10px}
+ footer button,.group>button,.card>.edit{padding:10px}
+ .group>button{margin-right:-10px}
  #status{display:none}
  footer{grid-template-columns:auto 1fr auto}
  .tools{justify-self:center}
@@ -254,7 +256,7 @@ header{padding-left:0}
 .reading #projectToggle{cursor:default;background:none;color:inherit;opacity:1}
 .reading :is(.frame,.art){cursor:grab}
 .reading .card,.reading .copy{cursor:pointer}
-.reading .card p{padding-right:0}
+.reading .card .copy{margin-right:0}
 .reading footer{display:flex;justify-content:flex-end}
 .reading{--footer-height:var(--bar)}
 .readerCopy{user-select:text;overflow-wrap:anywhere;line-height:1.75}
