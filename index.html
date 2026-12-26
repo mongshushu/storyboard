@@ -688,11 +688,14 @@ function positionFrameMenu(){
  const box=frame.getBoundingClientRect(),area=board.getBoundingClientRect()
  const right=panel.hidden?area.right:panel.getBoundingClientRect().left
  const w=actions.offsetWidth,h=actions.offsetHeight
- const border=2*z,gap=8
+ const border=2*z
  const outside=box.right<=area.left||box.left>=right||box.bottom<=area.top||box.top>=area.bottom
  actions.style.visibility=outside||right-area.left<w?'hidden':'visible'
  actions.style.left=Math.max(area.left,Math.min(box.left-border,right-w))+'px'
- actions.style.top=Math.max(area.top,box.top-border-gap-h)+'px'
+ // Dock outside the outline. If neither edge fits, stay inside the frame.
+ const above=box.top-border-h,below=box.bottom+border
+ const top=above>=area.top?above:below+h<=area.bottom?below:Math.max(area.top,box.top)
+ actions.style.top=top+'px'
 }
 // Keep measured layout separate from saved scene positions.
 const cardHeights=new Map()
