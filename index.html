@@ -118,6 +118,9 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 .linking .frame button,.linking .card button,.linking .resize{pointer-events:none}
 #actions,#toast{position:fixed;z-index:5;left:50%;transform:translateX(-50%);background:var(--ink);color:white;font-size:13px;padding:4px 8px}
 #actions{top:var(--bar)}
+#actions.frameMenu{transform:none;z-index:2}
+#actions.frameMenu button{min-height:40px}
+@media(pointer:coarse){#actions.frameMenu button{min-height:44px}}
 
 #toast{bottom:calc(var(--bar) + 16px);padding:13px 20px;pointer-events:none;text-align:center}
 aside{border-left:1px solid var(--line);position:fixed;right:0;top:var(--bar);bottom:var(--bar);width:min(350px,94vw);background:var(--sheet);color:var(--ink);z-index:3;overflow:auto;padding:0 25px 35px;overflow-wrap:anywhere;scrollbar-width:thin}
@@ -669,6 +672,27 @@ draw();let o=get(sel)
 actions.hidden=!!editorView||!o||linking
 if(o)actions.innerHTML=(o.src?'<button onclick="layer(1)">맨 앞으로</button><button onclick="layer(0)">맨 뒤로</button>':'<button onclick="edit(sel)">편집</button>'+(o.h?'<button onclick="newNode()">＋ 노드</button>':''))+'<button onclick="removeObject()">삭제</button>'
 if(!panel.hidden)profiles(activeProfile)
+positionFrameMenu()
+}
+// Keep the toolbar in screen pixels while its anchor moves with the canvas.
+function positionFrameMenu(){
+ const frame=world.querySelector('.frame.selected')
+ if(!frame||actions.hidden){
+  if(actions.classList.contains('frameMenu')){
+   actions.classList.remove('frameMenu')
+   actions.style.cssText=''
+  }
+  return
+ }
+ actions.classList.add('frameMenu')
+ const box=frame.getBoundingClientRect(),area=board.getBoundingClientRect()
+ const right=panel.hidden?area.right:panel.getBoundingClientRect().left
+ const w=actions.offsetWidth,h=actions.offsetHeight
+ const border=2*z,gap=8
+ const outside=box.right<=area.left||box.left>=right||box.bottom<=area.top||box.top>=area.bottom
+ actions.style.visibility=outside||right-area.left<w?'hidden':'visible'
+ actions.style.left=Math.max(area.left,Math.min(box.left-border,right-w))+'px'
+ actions.style.top=Math.max(area.top,box.top-border-gap-h)+'px'
 }
 // Keep measured layout separate from saved scene positions.
 const cardHeights=new Map()
@@ -748,6 +772,7 @@ function closePanel(){
    transform()
  }
  panel.hidden=true
+ positionFrameMenu()
  activeProfile=undefined
  updateFocus()
 }
@@ -762,7 +787,7 @@ function draw(){
  }).join('')
  if(!panel.hidden && activeProfile!==undefined)updateFocus()
 }
-function transform(){world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;percent.textContent=Math.round(z*100)+'%';board.style.backgroundPosition=ox+'px '+oy+'px'}
+function transform(){world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;percent.textContent=Math.round(z*100)+'%';board.style.backgroundPosition=ox+'px '+oy+'px';positionFrameMenu()}
 function fit(){let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
 for(let o of all()){let w=o.w||248,h=heightOf(o);if(o.src){let el=world.querySelector('[data-id="'+o.id+'"]');h=el.offsetHeight||w;let pad=Math.hypot(w,h)/2;l=Math.min(l,o.x+w/2-pad);r=Math.max(r,o.x+w/2+pad);t=Math.min(t,o.y+h/2-pad);b=Math.max(b,o.y+h/2+pad)}else{l=Math.min(l,o.x);r=Math.max(r,o.x+w);t=Math.min(t,o.y);b=Math.max(b,o.y+h)}}
 let W=board.clientWidth-(panel.hidden||innerWidth<800?0:panel.offsetWidth),H=board.clientHeight
@@ -813,7 +838,7 @@ if(!d.o.h && !d.op){
  const target=dropFrame(d.o)
  for(const frame of world.querySelectorAll('.frame'))frame.classList.toggle('receiving',+frame.dataset.id===target?.id)
 }
-draw()}
+draw();if(d.o.h)positionFrameMenu()}
 board.onpointerup=board.onpointercancel=e=>{if(!drag)return;let {o,moved,scene}=drag;drag=null;guideX.hidden=guideY.hidden=true
 if(editorView){
  if(!moved&&e.type==='pointerup'){
@@ -832,6 +857,7 @@ function profiles(i){
  const opening=panel.hidden
  activeProfile=p?i:undefined
  panel.hidden=false
+ positionFrameMenu()
  if(opening && innerWidth>=800){
    priorView=[ox,oy,z]
    if(data.vertical){
@@ -1019,7 +1045,7 @@ function initialView(){
    const span=paired?2*laneWidth+laneGap:f.w
    z=Math.min(1.12,(board.clientWidth-24)/span)
    ox=board.clientWidth/2-(f.x+span/2)*z
-   oy=30-f.y*z
+   oy=(editorView?30:64)-f.y*z
    transform()
    return
  }
