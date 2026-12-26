@@ -39,7 +39,7 @@ footer{inset:auto 0 0;border-top:1px solid var(--line)}
 footer button{font-size:14px;gap:8px}
 footer button,.group>button,.card>.edit{padding:10px 13px}
 footer .active{background:var(--ink);color:white}
-#linker.active{background:var(--accent)}
+#linker.active{background:var(--accent);color:var(--on-accent,white)}
 .tools{gap:4px}
 .controls{justify-self:end}
 .sep{width:1px;height:17px;background:var(--line);margin:0 8px}
@@ -61,7 +61,7 @@ footer .active{background:var(--ink);color:white}
 :is(.frame,.card).featured::before{border-color:transparent}
 .frame:not(.selected) .resize{border-color:var(--line)}
 
-.group{height:75px;gap:14px}
+.group{height:64px;padding-top:10px;gap:14px}
 .num{color:var(--soft);font-weight:400;white-space:nowrap;max-width:30%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
 .frameFields{display:grid;grid-template-columns:29% 1fr;gap:14px}
 .frameFields input{margin-bottom:7px}
@@ -70,14 +70,20 @@ footer .active{background:var(--ink);color:white}
 .group button,.card button,.cast>*{flex:none}
 .group>button{margin-right:-13px}
 .resize{position:absolute;bottom:5px;right:5px;width:16px;height:16px;border:solid var(--soft);border-width:0 1px 1px 0;cursor:nwse-resize}
-.card{width:248px;background:white;padding:18px 17px 15px}
+.card{width:248px;background:white;padding:16px 17px}
 .card p{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:15px;line-height:21px;word-break:keep-all;overflow-wrap:anywhere}
 .card p:empty{display:none}
 .card .notes{margin:9px 0 0;padding:0 0 0 17px;color:var(--accent);font-size:13px;line-height:19px;overflow-wrap:anywhere}
 .card .notes li::marker{font-size:11px}
 .card .copy{margin-right:38px}
 .card .copy:empty{display:none}
-textarea[name=notes]{color:var(--accent);line-height:1.55}
+.noteField{position:relative;display:block;margin:8px 0 18px}
+.noteField textarea,.noteMirror{margin:0;padding:12px 12px 12px 30px;font-size:16px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.noteField textarea{height:145px;color:var(--accent)}
+.noteClip{position:absolute;inset:0 0 1px;overflow:hidden;pointer-events:none}
+.noteMirror{display:block;color:transparent}
+.noteMirror>span{display:block;position:relative;min-height:24px}
+.noteMirror>span::before{content:"";position:absolute;left:-17px;top:9.5px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .sceneExcerpt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 #resetNav{position:relative;display:flex;align-items:stretch}
 #resetMenu{position:absolute;bottom:100%;right:0;font-family:"Wanted Sans",Pretendard,sans-serif;min-width:176px;background:var(--sheet);border:1px solid var(--line);padding:0;box-shadow:0 5px 16px #1616160d}
@@ -91,7 +97,7 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 }
 #viewArrow[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(max-width:450px){.tools button{padding:10px 5px}}
-.edit{position:absolute;right:5px;top:10px}
+.edit{position:absolute;right:5px;top:8px}
 .cast{margin-top:12px;overflow:auto;gap:11px;min-height:21px}
 .cast,.group .row{scrollbar-width:none}
 .avatar,.chip,.add{padding:0;gap:5px;font-size:13px}
@@ -105,10 +111,11 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 .cast{gap:4px;margin-left:-4px}
 .cast:empty,.linking .card>.add{display:none}
 .card{min-height:60px}
-.card>.add{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:32px;height:32px;background:white;border:1px solid var(--line);font-size:18px}
+.card>.add{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);width:32px;height:32px;background:white;border:1px solid var(--line);}
+.card>.add svg{width:12px;height:12px}
 .card>.add:is(:hover,:focus-visible){background:var(--hover);color:var(--hoverText)}
 .selected,.linking :is(.frame,.card):hover,.frame.receiving{outline:2px solid var(--accent);outline-offset:2px}
-.frame.receiving{background:#eff2fb}
+.frame.receiving{background:color-mix(in srgb,var(--accent) 7%,var(--sheet))}
 .frame.selected{outline-offset:0}
 .selected .num,.featured .num,#edges g.featured,.cast .current{color:var(--accent)}
 .card.featured{box-shadow:inset 0 2px var(--accent)}
@@ -116,7 +123,7 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 #world .dimmed{opacity:.22}
 .art img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 3px 4px #0002)}
 .sample img{filter:grayscale(1) drop-shadow(0 4px 5px #0002)}
-.portraitIcon{filter:grayscale(1)}
+.portraitIcon{letter-spacing:0}
 .handle{position:absolute;background:white;border:1px solid var(--accent);padding:5px;right:-16px;bottom:-16px;cursor:nwse-resize}
 
 .turn{top:-18px;bottom:auto;cursor:grab}
@@ -125,9 +132,9 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 .linking .frame button,.linking .card button,.linking .resize{pointer-events:none}
 #actions,#toast{position:fixed;z-index:5;left:50%;transform:translateX(-50%);background:var(--ink);color:white;font-size:13px;padding:4px 8px}
 #actions{top:var(--bar)}
-#actions.frameMenu{transform:none;z-index:2}
-#actions.frameMenu button{min-height:40px}
-@media(pointer:coarse){#actions.frameMenu button{min-height:44px}}
+#actions.selectionMenu{transform:none;z-index:2}
+#actions.selectionMenu button{min-height:40px}
+@media(pointer:coarse){#actions.selectionMenu button{min-height:44px}}
 
 #toast{bottom:calc(var(--bar) + 16px);padding:13px 20px;pointer-events:none;text-align:center}
 aside{border-left:1px solid var(--line);position:fixed;right:0;top:var(--bar);bottom:var(--bar);width:min(350px,94vw);background:var(--sheet);color:var(--ink);z-index:3;overflow:auto;padding:0 25px 35px;overflow-wrap:anywhere;scrollbar-width:thin}
@@ -143,8 +150,13 @@ aside .chip svg,aside .chip img{width:40px;height:40px}
 .identity{display:grid;grid-template-columns:88px 1fr;gap:18px;align-items:center;margin:28px 0 12px}
 .identity svg,.identity img{width:88px;height:88px}
 .identity h2{font-size:28px;letter-spacing:-.05em;margin:0 0 5px;font-weight:500}
-aside h3{font-size:13px;border-top:1px solid var(--line);padding:15px 0 0;margin:28px 0 9px;font-weight:500}
+aside h3{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500;border-top:1px solid var(--line);padding:16px 25px 0;margin:32px -25px 8px}
+aside h3 small{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+aside h3.looseHeading{padding-top:0;border-top:0}
+aside .appearance{border-bottom:0;position:relative}
+aside .appearance+.appearance::before{content:"";position:absolute;top:0;inset-inline:24px;height:1px;background:#ffffff17}
 aside p,dialog p{white-space:pre-wrap;font-size:15px;line-height:1.65;margin:0;color:#494844}
+.formActions button{width:80px;height:40px;padding:0;flex:none}
 .primary{padding:12px 20px;background:var(--ink);color:white}
 .primary:hover{background:var(--hover);color:var(--hoverText)}
 dialog{width:min(448px,94vw);border:0;color:inherit;padding:32px;max-height:90dvh;overflow:auto}
@@ -176,15 +188,17 @@ input[type=checkbox]{width:auto;margin:0}
  .tools{justify-self:center}
 }
 @media(max-width:730px){
- :root{--bar:56px;--footer-height:92px}
+ :root{--bar:56px;--footer-height:107px}
  footer .sep,.tools button svg{display:none}
  nav>button{padding:0 clamp(6px,2.6vw,14px)}
  nav button,footer button{font-size:12px}
  .wordmark{font-size:20px}
- footer{height:var(--footer-height);display:flex;flex-wrap:wrap;justify-content:space-between}
- .tools{order:-1;width:100%;justify-content:space-between;border-bottom:1px solid var(--line)}
+ footer{height:var(--footer-height);padding:0 clamp(16px,5vw,20px);grid-template-columns:auto 1fr;grid-template-rows:52px 54px}
+ .tools{grid-area:1/1/2/-1;width:100%;justify-content:space-between;padding-block:8px;border-bottom:1px solid var(--line)}
+ .tools button{line-height:15px}
+ @media(max-width:330px){#viewArrow{width:36px}}
  #board,aside{bottom:var(--footer-height)}
- #toast{bottom:98px;width:90%}
+ #toast{bottom:calc(var(--footer-height) + 6px);width:90%}
  nav button{gap:2px}
 }
 #cover{position:fixed;inset:0;z-index:10;color:#fff;background:transparent;overflow:hidden;touch-action:none;isolation:isolate}
@@ -219,7 +233,21 @@ aside .primary{background:#eceae5;color:#161616}
  header{padding:0 0 0 10px}
  #cover #enterBoard{justify-content:center}
 }
-.leadOption{display:inline-flex;align-items:center;gap:9px;cursor:pointer;margin:0 0 18px}
+dialog:has(.characterForm){padding:24px}
+.characterForm,.characterFields{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.characterForm h2,.characterForm .portrait{margin:0}
+.characterForm .portrait{flex-wrap:wrap}
+.characterForm #sample>*{display:block}
+.characterFields{gap:16px}
+.characterFields label{display:grid;gap:8px;line-height:20px}
+.characterFields input,.characterFields textarea{margin:0;min-width:0}
+.characterFields textarea{height:80px}
+.characterFields .leadOption{display:flex;align-items:center;cursor:pointer;justify-self:start;margin-top:-8px;min-height:24px}
+@media(max-width:360px){
+ .characterForm .portrait{gap:4px}
+ .characterForm .portrait :is(button,.upload){padding:8px 5px}
+ .characterForm #sample>*{width:52px;height:52px}
+}
 .leadOption input{width:16px;height:16px;accent-color:var(--ink)}
 aside .scene.lead{font-size:22px;font-weight:600;gap:16px;padding:20px 25px}
 aside .scene.lead :is(svg,img){width:76px;height:76px}
@@ -235,6 +263,16 @@ aside .scene .bio{min-width:0}
 }
 aside .scene{width:calc(100% + 50px);margin-inline:-25px;padding-inline:25px}
 aside .scene:hover small{color:#dbdad7}
+aside .appearance small{margin:0;font-variant-numeric:tabular-nums}
+aside .appearance[aria-pressed=true]{background:var(--ink);box-shadow:inset 3px 0 var(--accent);color:white}
+aside .appearance[aria-pressed=true] small{color:inherit}
+aside .appearance .sceneExcerpt{min-width:0}
+.resumeProfile{display:none}
+@media(max-width:799px){
+ #panel.folded{top:auto;width:100%;height:54px;padding:0;overflow:hidden}
+ #panel.folded>:not(.resumeProfile){display:none}
+ #panel.folded .resumeProfile{display:flex;width:100%;height:100%;padding-inline:20px;text-align:left}
+}
 #panel .panelHead{margin-inline:-25px;padding:0}
 .panelHead button{height:54px;padding:0 25px}
 #actions{padding:0}
@@ -286,6 +324,32 @@ header{padding-left:0}
 #publishBox [role=status]{margin:14px 0 0}
 #publishBox button:disabled{opacity:.55}
 #readWait{position:fixed;inset:0;z-index:100;background:var(--sheet);display:grid;place-items:center;text-align:center;padding:25px;line-height:1.7}
+/* Project appearance */
+header{grid-template-columns:minmax(0,1fr) auto}
+#projectTools,#projectToggle{max-width:100%;min-width:0}
+#appearanceToggle[aria-expanded=true]{background:var(--ink);color:white}
+.reading :is(#appearanceToggle,#appearanceMenu){display:none}
+#appearanceMenu{position:absolute;top:100%;right:clamp(0px,100vw - 312px,12vw);width:min(312px,100vw);max-height:calc(100dvh - var(--bar));overflow:auto;background:var(--sheet);border:1px solid var(--line);box-shadow:0 6px 16px #1616160c;padding:0 20px 20px;font-family:Pretendard,sans-serif}
+#appearanceMenu .row:first-child{height:54px;border-bottom:1px solid var(--line);margin:0 -20px 18px;padding-left:20px;justify-content:space-between;font-size:17px}
+#appearanceClose{width:54px;height:100%}
+#swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 16px}
+#swatches button{height:38px;padding:4px;border:1px solid transparent;background:none}
+#swatches button:hover{border-color:var(--soft)}
+#swatches button[aria-pressed=true]{border-color:var(--ink)}
+#swatches button::before{content:"";width:100%;height:100%;background:var(--swatch)}
+#appearanceMenu input{margin:0;height:42px;border:1px solid var(--line);background:white}
+#accentPicker{width:48px;flex:none;cursor:pointer;padding:3px}
+#accentPicker::-webkit-color-swatch-wrapper{padding:0}
+#accentPicker::-webkit-color-swatch{border:0}
+#accentHex{min-width:0;font:500 15px monospace;letter-spacing:.04em}
+#accentNotice{display:block;margin-top:10px;line-height:1.5;color:var(--ink)}
+#accentNotice:empty{display:none}
+#accentReset{margin:16px 0 0 -8px;font-size:13px}
+@media(max-width:730px){
+ #projectName{max-width:100%}
+ #appearanceMenu{right:0}
+}
+@media(max-width:360px){nav>button{padding-inline:4px}}
 </style>
 <section id=cover aria-label="이야기 표지">
  <div class=coverImage>
@@ -313,6 +377,15 @@ header{padding-left:0}
  </div>
  <nav>
   <button onclick="profiles()">캐릭터 도감</button>
+  <button id=appearanceToggle aria-controls=appearanceMenu aria-expanded=false>화면 설정</button>
+  <section id=appearanceMenu hidden aria-label="화면 설정">
+   <div class=row><strong>화면 설정</strong><button id=appearanceClose aria-label="화면 설정 닫기"></button></div>
+   <label for=accentPicker>포인트 컬러</label>
+   <div id=swatches role=group aria-label="추천 색상"></div>
+   <div class=row><input id=accentPicker type=color title="직접 색상 선택"><input id=accentHex aria-label="HEX 색상 코드" aria-describedby=accentNotice autocomplete=off spellcheck=false></div>
+   <small id=accentNotice role=status></small>
+   <button id=accentReset>기본값으로 복원</button>
+  </section>
   <button id=helpButton onclick="help()" title="사용법">사용법</button>
   <button id=previewToggle aria-pressed=false>미리보기</button>
  </nav>
@@ -530,12 +603,13 @@ function alignStory(){
      a.x+=x-f.x
      a.y+=y-f.y
    }
-   let next=y+75
+   let next=y+firstNodeY
+   const latest=latestByFrame().get(f.id)
    for(const n of members){
      Object.assign(n,{x:x+26,y:next})
-     next=nextY(n)
+     next=nextY(n)+(n===latest?addSpace:0)
    }
-   Object.assign(f,{x,y,w:laneWidth,h:Math.max(265,next-y)})
+   Object.assign(f,{x,y,w:laneWidth,h:members.length?next-y-nodeGap+framePad:265})
    return y+f.h+frameGap
  }
  for(const {frame,subs} of rows){
@@ -578,7 +652,7 @@ function snapMove(o,base,dx,dy,free){
    }
    if(!frames)for(const f of data.frames){
      if(axis===0)tryLine(pos,f.x+26)
-     else tryLine(pos,f.y+75)
+     else tryLine(pos,f.y+firstNodeY)
    }
    if(line!==undefined){
      shift[axis]+=offset
@@ -589,13 +663,19 @@ function snapMove(o,base,dx,dy,free){
  return shift
 }
 
-const paths={logo:'M2 8Q7 3 12 8T22 8M2 13Q7 8 12 13T22 13M2 18Q7 13 12 18T22 18',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1',minus:'M5 12h14',plus:'M5 12h14M12 5v14',fit:'M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5',pointer:'M4 3l16 10-7 1-4 7Z',frame:'M6 2v20M18 2v20M2 6h20M2 18h20',node:'M3 4h18v16H3ZM7 9h10M7 14h6',image:'M3 3h18v18H3ZM3 17l5-5 4 4 4-6 5 6M8 8h1',link:'M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 5c12 0-4 14 8 14',undo:'M4 11h11a5 5 0 0 1 0 10h-4M10 5l-6 6 6 6',more:'M5 12h.5M12 12h.5M19 12h.5',turn:'M4 10a8 8 0 1 1 1 7M4 4v6h6',resize:'M5 19L19 5M11 5h8v8M5 11v8h8',close:'M6 6l12 12M6 18L18 6'}
+const paths={logo:'M2 8Q7 3 12 8T22 8M2 13Q7 8 12 13T22 13M2 18Q7 13 12 18T22 18',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1',minus:'M5 12h14',plus:'M5 12h14M12 5v14',fit:'M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5',pointer:'M5 3l16 10-7 1-4 7Z',frame:'M6 2v20M18 2v20M2 6h20M2 18h20',node:'M3 4h18v16H3ZM7 9h10M7 14h6',image:'M3 3h18v18H3ZM3 17l5-5 4 4 4-6 5 6M8 8h1',link:'M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 5c12 0-4 14 8 14',undo:'M4 10h11a5 5 0 0 1 0 10h-4M10 4l-6 6 6 6',more:'M5 12h.5M12 12h.5M19 12h.5',turn:'M4 10a8 8 0 1 1 1 7M4 4v6h6',resize:'M5 19L19 5M11 5h8v8M5 11v8h8',close:'M6 6l12 12M6 18L18 6'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
-function face(i,photo=data.characters[i]?.photo){
+const nameSegments=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ko',{granularity:'grapheme'}):null
+function face(i,photo=data.characters[i]?.photo,name=data.characters[i]?.name||''){
  if(photo)return `<img class=photo src="${esc(photo)}" alt="">`
- i=i%3
- const bg="#deddd8",h="#30302f",c="#747472";return `<svg class="portraitIcon" viewBox="0 0 100 100"><path fill="${bg}" d="M0 0h100v100H0z"/><path fill="${h}" d="M19 46Q18 10 50 10T81 46L${i?77:89} 86H${i?24:12}Z"/><ellipse cx="50" cy="107" rx="39" ry="30" fill="${c}"/><path stroke="#ffdab9" stroke-width="15" stroke-linecap="round" d="M50 70v10"/><ellipse cx="50" cy="49" rx="26" ry="29" fill="#ffdab9"/><path fill="${h}" d="${i===0?'M21 49Q17 12 50 12T80 49Q58 44 53 26Q47 40 21 49':i===1?'M19 51Q10 10 59 10L75 6 71 15Q88 20 80 49L63 32 57 43 53 33 38 45 40 36Z':'M19 47Q10 33 20 23T41 12Q60 1 70 15Q92 17 80 48L67 32Q55 46 25 38Z'}"/><path d="M39 49v3m22-3v3M46 63q4 3 8 0" stroke="#382721" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M30 58h6m28 0h6" stroke="#ef9b80" stroke-width="4" stroke-linecap="round"/></svg>`}
+ const trimmed=name.trim()
+ const first=nameSegments?nameSegments.segment(trimmed).containing(0)?.segment:Array.from(trimmed)[0]
+ const mark=first
+   ?`<text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="500" fill="#262624">${esc(first)}</text>`
+   :'<g fill="none" stroke="#757571" stroke-width="2" stroke-linecap="round"><circle cx="32" cy="24" r="8"/><path d="M17 48a15 13 0 0 1 30 0"/></g>'
+ return `<svg class="portraitIcon" aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" fill="#e5e4e0"/>${mark}</svg>`
+}
 const avatar=(i,label=false)=>`<button class="${label?'chip':'avatar'}${leadClass(i)}" data-person="${i}" title="${esc(data.characters[i].name)}" onclick="profiles(${i})">${label?esc(data.characters[i].name):face(i)}</button>`
 
 // No demo content or migration from other apps.
@@ -603,6 +683,75 @@ const historyStack=[]
 let data={title:'새 이야기',vertical:true,next:2,
  frames:[{id:1,title:'새 사건',x:30,y:26,w:laneWidth,h:265}],
  nodes:[],arts:[],edges:[],characters:[],leads:[]}
+const defaultAccent='#245AEB'
+const validAccent=color=>typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color)
+const projectAccent=()=>validAccent(data.accent)?data.accent.toUpperCase():defaultAccent
+const palette=[[defaultAccent,'파랑'],['#7647C7','보라'],['#C03349','빨강'],['#B05014','주황'],['#117453','초록'],['#858585','회색']]
+appearanceClose.innerHTML=icon('close')
+for(const [color,label] of palette){
+ const button=document.createElement('button')
+ button.title=label+' '+color
+ button.setAttribute('aria-label',button.title)
+ button.dataset.color=color
+ button.style.setProperty('--swatch',color)
+ button.onclick=()=>setAccent(color)
+ swatches.append(button)
+}
+function paintAccent(color,typing=false){
+ const rgb=color.slice(1).match(/../g).map(hex=>{
+   const c=parseInt(hex,16)/255
+   return c<=.04045?c/12.92:((c+.055)/1.055)**2.4
+ })
+ const luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]
+ const lowContrast=1.05/(luminance+.05)<4.5
+ document.documentElement.style.setProperty('--accent',color)
+ document.documentElement.style.setProperty('--on-accent',lowContrast?'black':'white')
+ if(!typing)accentHex.value=color
+ if(accentPicker.value.toUpperCase()!==color)accentPicker.value=color
+ accentHex.removeAttribute('aria-invalid')
+ accentNotice.textContent=lowContrast?'흰 카드에서 글자가 잘 안 보일 수 있어요.':''
+ for(const button of swatches.children)button.setAttribute('aria-pressed',String(button.dataset.color===color))
+}
+function setAccent(color,typing=false){
+ if(editorView||switching||readingLink||!validAccent(color))return
+ color=color.toUpperCase()
+ paintAccent(color,typing)
+ if(color===projectAccent())return
+ record()
+ data.accent=color
+ save()
+}
+function showAppearance(open){
+ appearanceMenu.hidden=!open
+ appearanceToggle.setAttribute('aria-expanded',String(open))
+ paintAccent(projectAccent())
+ if(open){showProjectMenu(false);toggleReset(false)}
+}
+appearanceToggle.onclick=()=>showAppearance(appearanceMenu.hidden)
+appearanceClose.onclick=()=>{showAppearance(false);appearanceToggle.focus()}
+accentReset.onclick=()=>setAccent(defaultAccent)
+accentPicker.oninput=()=>paintAccent(accentPicker.value.toUpperCase())
+accentPicker.onchange=()=>setAccent(accentPicker.value)
+accentHex.onfocus=()=>accentHex.select()
+accentHex.oninput=()=>{
+ const color='#'+accentHex.value.trim().replace(/^#/,'')
+ if(validAccent(color))setAccent(color,true)
+ else{
+   accentHex.setAttribute('aria-invalid','true')
+   accentNotice.textContent='HEX 코드 6자리를 입력하세요. 예시 #245AEB'
+ }
+}
+accentHex.onblur=()=>paintAccent(projectAccent())
+appearanceMenu.onkeydown=e=>{
+ if(e.key==='Escape')appearanceClose.click()
+ if(e.target===accentHex&&e.key==='Enter'){e.preventDefault();accentHex.blur()}
+ e.stopPropagation()
+}
+function dismissAppearance(e){
+ if(!appearanceMenu.hidden&&!appearanceMenu.contains(e.target)&&e.target!==appearanceToggle)showAppearance(false)
+}
+document.addEventListener('pointerdown',dismissAppearance)
+document.addEventListener('focusin',dismissAppearance)
 function castOrder(ids){
  const members=new Set(ids)
  return [...data.leads.filter(i=>members.has(i)),...ids.filter(i=>!data.leads.includes(i))]
@@ -613,7 +762,7 @@ const all=()=>[...data.frames,...data.nodes,...data.arts],get=id=>all().find(o=>
 function say(s){toast.textContent=s;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2400)}
 const statusEl=document.querySelector('#status')
 function record(){historyStack.push(structuredClone(data));if(historyStack.length>30)historyStack.shift()}
-function undo(){if(!historyStack.length)return say('되돌릴 작업이 없어요');const layoutChanged=data.vertical!==historyStack.at(-1).vertical;data=historyStack.pop();updateTitle();sel=null;mode(false);if(layoutChanged)initialView();save()}
+function undo(){if(!historyStack.length)return say('되돌릴 작업이 없어요');const layoutChanged=data.vertical!==historyStack.at(-1).vertical;data=historyStack.pop();paintAccent(projectAccent());updateTitle();sel=null;mode(false);if(layoutChanged)initialView();save()}
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;'
 function sceneText(node){
  return node.body.trim()||node.notes[0]||'내용 없는 장면'
@@ -628,9 +777,10 @@ previewToggle.onclick=()=>{
  if(drag||switching||readingLink)return
  const entering=!editorView
  if(entering){
-  editorView={ox,oy,z,sel,linking,start,priorView,activeProfile,open:!panel.hidden,scroll:panel.scrollTop}
+  editorView={ox,oy,z,sel,linking,start,priorView,activeProfile,appearance,folded:panel.classList.contains('folded'),open:!panel.hidden,scroll:panel.scrollTop}
  }
  showProjectMenu(false)
+ showAppearance(false)
  toggleReset(false)
  closePanel()
  workspace.classList.toggle('reading',entering)
@@ -649,6 +799,8 @@ previewToggle.onclick=()=>{
  start=view.start
  if(view.open){
   profiles(view.activeProfile)
+  appearance=view.appearance
+  panel.classList.toggle('folded',view.folded)
   panel.scrollTop=view.scroll
  }
  priorView=view.priorView
@@ -664,12 +816,18 @@ function readScene(node){
  modal.showModal()
  modal.scrollTop=0
 }
+function latestByFrame(){
+ const latest=new Map()
+ for(const n of data.nodes)if(n.f!=null&&n.id>(latest.get(n.f)?.id||0))latest.set(n.f,n)
+ return latest
+}
 function render(){
+const latest=latestByFrame()
 
 board.classList.toggle('linking',linking)
 let box=(o,k,s,html)=>`<div class="${k} ${sel===o.id?'selected':''}" data-id="${o.id}" style="${pos(o)+s}">${html}</div>`
 world.innerHTML=data.frames.map((f,i)=>box(f,'frame','width:'+f.w+'px;height:'+f.h+'px',`<div class=group><span class=num title="${esc(frameLabel(f,i))}">${esc(frameLabel(f,i))}</span><strong>${esc(f.title)}</strong><span class=sp></span><div class=row>${castOrder([...new Set(data.nodes.filter(n=>n.f===f.id).flatMap(n=>n.cast))]).map(i=>avatar(i)).join('')}</div><button title="묶음 편집" onclick="edit(${f.id})">${icon('more')}</button></div><div class=resize data-op="frame"></div>`)).join('')+'<svg id="edges"></svg>'+
-data.nodes.map(n=>box(n,'card','width:'+(n.w||248)+'px',`<button class=edit title="노드 편집" onclick="edit(${n.id})">${icon('more')}</button>${sceneCopy(n)}<div class=cast>${n.cast.map(i=>avatar(i,true)).join('')}</div><button class=add title="다음 노드 추가" aria-label="다음 노드 추가" onclick="insertAfter(${n.id})">+</button>`)).join('')+
+data.nodes.map(n=>box(n,'card','width:'+(n.w||248)+'px',`<button class=edit title="노드 편집" onclick="edit(${n.id})">${icon('more')}</button>${sceneCopy(n)}<div class=cast>${n.cast.map(i=>avatar(i,true)).join('')}</div>${latest.get(n.f)===n?`<button class=add title="다음 노드 추가" aria-label="다음 노드 추가" onclick="insertAfter(${n.id})"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6H11M6 1V11" stroke="currentColor" stroke-width="2"/></svg></button>`:''}`)).join('')+
 data.arts.map(o=>box(o,isEmbeddedVector(o.src)?'art sample':'art','width:'+o.w+'px;transform:rotate('+o.a+'deg)',`<img draggable=false src="${esc(o.src)}">${sel===o.id?'<button class="handle turn" data-op="rotate" title="회전">'+icon('turn')+'</button><button class=handle data-op="size" title="크기 조절">'+icon('resize')+'</button>':''}`)).join('')
 if(editorView){
  for(const copy of world.querySelectorAll('.card .copy')){
@@ -694,27 +852,28 @@ draw();let o=get(sel)
 actions.hidden=!!editorView||!o||linking
 if(o)actions.innerHTML=(o.src?'<button onclick="layer(1)">맨 앞으로</button><button onclick="layer(0)">맨 뒤로</button>':'<button onclick="edit(sel)">편집</button>'+(o.h?'<button onclick="newNode()">＋ 노드</button>':''))+'<button onclick="removeObject()">삭제</button>'
 if(!panel.hidden)profiles(activeProfile)
-positionFrameMenu()
+positionSelectionMenu()
 }
 // Keep the toolbar in screen pixels while its anchor moves with the canvas.
-function positionFrameMenu(){
- const frame=world.querySelector('.frame.selected')
- if(!frame||actions.hidden){
-  if(actions.classList.contains('frameMenu')){
-   actions.classList.remove('frameMenu')
+function positionSelectionMenu(){
+ const target=world.querySelector('.frame.selected,.card.selected')
+ if(!target||actions.hidden){
+  if(actions.classList.contains('selectionMenu')){
+   actions.classList.remove('selectionMenu')
    actions.style.cssText=''
   }
   return
  }
- actions.classList.add('frameMenu')
- const box=frame.getBoundingClientRect(),area=board.getBoundingClientRect()
+ actions.classList.add('selectionMenu')
+ const box=target.getBoundingClientRect(),area=board.getBoundingClientRect()
  const right=panel.hidden?area.right:panel.getBoundingClientRect().left
  const w=actions.offsetWidth,h=actions.offsetHeight
- const border=2*z
+ const style=getComputedStyle(target)
+ const border=(parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset))*z
  const outside=box.right<=area.left||box.left>=right||box.bottom<=area.top||box.top>=area.bottom
  actions.style.visibility=outside||right-area.left<w?'hidden':'visible'
  actions.style.left=Math.max(area.left,Math.min(box.left-border,right-w))+'px'
- // Dock outside the outline. If neither edge fits, stay inside the frame.
+ // Dock outside the outline. If neither edge fits, stay inside the selection.
  const above=box.top-border-h,below=box.bottom+border
  const top=above>=area.top?above:below+h<=area.bottom?below:Math.max(area.top,box.top)
  actions.style.top=top+'px'
@@ -770,11 +929,12 @@ function edgePath(u,v){
  const top=Math.min(a.y,b.y)-32
  return [A[0],[A[0][0],top],[B[0][0],top],B[0]]
 }
+let appearance=null
 function updateFocus(){
  for(const chip of world.querySelectorAll('.cast .chip')){
    chip.classList.toggle('current',!panel.hidden && +chip.dataset.person===activeProfile)
  }
- const scenes=data.nodes.filter(n=>n.cast.includes(activeProfile))
+ const scenes=data.nodes.filter(n=>n.cast.includes(activeProfile)&&(appearance===null||(n.f??n.id)===appearance))
  const matches=new Set(scenes.flatMap(n=>[n.id,n.f]))
  const filtering=!panel.hidden && activeProfile!==undefined
  for(const el of world.querySelectorAll('[data-id]')){
@@ -797,8 +957,10 @@ function closePanel(){
    transform()
  }
  panel.hidden=true
- positionFrameMenu()
+ positionSelectionMenu()
  activeProfile=undefined
+ appearance=null
+ panel.classList.remove('folded')
  updateFocus()
 }
 function draw(){
@@ -812,7 +974,7 @@ function draw(){
  }).join('')
  if(!panel.hidden && activeProfile!==undefined)updateFocus()
 }
-function transform(){world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;percent.textContent=Math.round(z*100)+'%';board.style.backgroundPosition=ox+'px '+oy+'px';positionFrameMenu()}
+function transform(){world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;percent.textContent=Math.round(z*100)+'%';board.style.backgroundPosition=ox+'px '+oy+'px';positionSelectionMenu()}
 function fit(){let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
 for(let o of all()){let w=o.w||248,h=heightOf(o);if(o.src){let el=world.querySelector('[data-id="'+o.id+'"]');h=el.offsetHeight||w;let pad=Math.hypot(w,h)/2;l=Math.min(l,o.x+w/2-pad);r=Math.max(r,o.x+w/2+pad);t=Math.min(t,o.y+h/2-pad);b=Math.max(b,o.y+h/2+pad)}else{l=Math.min(l,o.x);r=Math.max(r,o.x+w);t=Math.min(t,o.y);b=Math.max(b,o.y+h)}}
 let W=board.clientWidth-(panel.hidden||innerWidth<800?0:panel.offsetWidth),H=board.clientHeight
@@ -861,7 +1023,7 @@ if(!d.o.h && !d.op){
  const target=dropFrame(d.o)
  for(const frame of world.querySelectorAll('.frame'))frame.classList.toggle('receiving',+frame.dataset.id===target?.id)
 }
-draw();if(d.o.h)positionFrameMenu()}
+draw();if(d.o.h||d.o.cast)positionSelectionMenu()}
 board.onpointerup=board.onpointercancel=e=>{if(!drag)return;let {o,moved,scene}=drag;drag=null;guideX.hidden=guideY.hidden=true
 if(editorView){
  if(!moved&&e.type==='pointerup'){
@@ -874,13 +1036,59 @@ if(o&&moved){if(!o.h)o.f=dropFrame(o)?.id;save()}
 if(!moved&&o&&o.id===sel&&!o.src&&!e.target.closest("[data-op]"))return edit(sel)
 sel=o?.id||null;if(!o&&!moved)closePanel();render()}
 function focusItem(o){if(innerWidth<800)z=Math.min(1,(board.clientWidth-24)/(o.w||248));else if(data.vertical && o.cast)z=Math.min(1.12,(board.clientWidth-(panel.hidden?0:panel.offsetWidth)-44)/(o.w||248));ox=(board.clientWidth-(panel.hidden?0:panel.offsetWidth))/2-(o.x+(o.w||248)/2)*z;oy=(board.clientHeight)/2-(o.y+(heightOf(o))/2)*z;transform()}
+function selectAppearance(id){
+ const target=get(id)
+ if(!target)return
+ appearance=appearance===id?null:id
+ sel=null
+ render()
+ if(appearance===null)return
+ const mobile=innerWidth<800
+ panel.classList.toggle('folded',mobile)
+ const width=board.clientWidth-(mobile?0:panel.offsetWidth)
+ const height=board.clientHeight-(mobile?54:0)
+ z=Math.min(1.12,(width-32)/(target.w||248),(height-40)/heightOf(target))
+ ox=width/2-(target.x+(target.w||248)/2)*z
+ oy=height/2-(target.y+heightOf(target)/2)*z
+ transform()
+}
+function appearanceList(i){
+ const counts=new Map(),loose=[]
+ for(const n of data.nodes){
+   if(!n.cast.includes(i))continue
+   if(n.f==null)loose.push(n)
+   else counts.set(n.f,(counts.get(n.f)||0)+1)
+ }
+ loose.sort((a,b)=>a.id-b.id)
+ const frames=storyRows().flatMap(r=>[r.frame,...r.subs]).filter(f=>counts.has(f.id))
+ if(!counts.has(appearance)&&!loose.some(n=>n.id===appearance)){
+   appearance=null
+   panel.classList.remove('folded')
+ }
+ const row=(id,body)=>`<button class="scene appearance" aria-pressed="${appearance===id}" onclick="selectAppearance(${id})">${body}</button>`
+ const excerpt=text=>`<span class=sceneExcerpt>${esc(text)}</span>`
+ let html=`<h3>등장 사건 <small>${frames.length}</small></h3>`
+ for(const f of frames){
+   const label=frameLabel(f,data.frames.indexOf(f))
+   html+=row(f.id,`<small>${esc(label)}</small>${excerpt(f.title)}<small>노드 ${counts.get(f.id)}개</small>`)
+ }
+ if(loose.length){
+   html+=`<h3 class=looseHeading>개별 장면 <small>${loose.length}</small></h3>`
+   for(const n of loose)html+=row(n.id,excerpt(sceneText(n)))
+ }
+ return html
+}
 function profiles(i){
  const p=data.characters[i]
  const scroll=panel.hidden||activeProfile!==i?0:panel.scrollTop
  const opening=panel.hidden
+ if(opening||!p||activeProfile!==i){
+   appearance=null
+   panel.classList.remove('folded')
+ }
  activeProfile=p?i:undefined
  panel.hidden=false
- positionFrameMenu()
+ positionSelectionMenu()
  if(opening && innerWidth>=800){
    priorView=[ox,oy,z]
    if(data.vertical){
@@ -892,14 +1100,13 @@ function profiles(i){
      transform()
    }else fit()
  }
- const scenes=data.nodes.filter(n=>n.cast.includes(i))
  panel.innerHTML=`<div class="row panelHead">${p?'<button class=back onclick="profiles()">← 도감으로</button>':''}<span class=sp></span><button title="닫기" onclick="closePanel()">${icon('close')}</button></div><h2 class=panelTitle>${p?'캐릭터 프로필':'캐릭터 도감'}</h2>`+
- (p?`<div class="identity${leadClass(i)}">${face(i)}<div><h2>${esc(p.name)}</h2><div class=muted>${esc(p.role)}</div></div></div>
+ (p?`<button class=resumeProfile onclick="panel.classList.remove('folded');panel.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})"><span class=sceneExcerpt>${esc(p.name)}</span>등장 목록 열기 ↑</button>
+ <div class="identity${leadClass(i)}">${face(i)}<div><h2>${esc(p.name)}</h2><div class=muted>${esc(p.role)}</div></div></div>
  <button class=primary style="margin-top:15px" onclick="editProfile(${i})">프로필 편집</button>
  <h3>성격</h3><p>${esc(p.personality)||'아직 작성하지 않았어요.'}</p>
  <h3>배경 설정</h3><p>${esc(p.story)||'아직 작성하지 않았어요.'}</p>
- <h3>등장 장면 · ${scenes.length}</h3>
- ${scenes.map(n=>`<button class=scene onclick="sel=${n.id};if(innerWidth<800)closePanel();focusItem(get(sel));render()"><small>${esc(get(n.f)?.title||'개별')}</small> <span class=sceneExcerpt>${esc(sceneText(n))}</span></button>`).join('')}
+ ${appearanceList(i)}
  `:
  `<button class=primary style="width:100%;margin:18px 0" onclick="editProfile()">＋ 캐릭터 추가</button>`+
  castOrder(data.characters.map((_,j)=>j)).map(j=>{
@@ -914,20 +1121,29 @@ function editProfile(i){
  if(fresh)i=data.characters.length
  const p=data.characters[i]||{name:'',role:'',personality:'',story:'',photo:''}
  let photo=p.photo
- modal.innerHTML=`<form><h2>${fresh?'캐릭터 추가':'프로필 편집'}</h2>
+ modal.innerHTML=`<form class=characterForm><h2>${fresh?'캐릭터 추가':'프로필 편집'}</h2>
  <div class="row portrait"><div id=sample></div>
- <label class=upload>이미지 선택<input hidden type=file accept="image/*" name=portrait></label>
- <button type=button id=clearPhoto>기본 이미지</button></div>
+ <label class=upload><span>이미지 선택</span><input hidden type=file accept="image/*" name=portrait></label>
+ <button type=button id=clearPhoto hidden>이미지 제거</button></div>
+ <div class=characterFields>
  <label>이름<input name=nickname required maxlength=60 value="${esc(p.name)}"></label>
  <label class=leadOption><input type=checkbox name=isLead ${data.leads.includes(i)?'checked':''}>메인 캐릭터</label>
- <label>나이 · 역할<input name=role value="${esc(p.role)}"></label>
+ <label>역할<input name=role value="${esc(p.role)}"></label>
+ </div>
+ <div class=characterFields>
  <label>성격<textarea name=personality>${esc(p.personality)}</textarea></label>
  <label>배경 설정<textarea name=story>${esc(p.story)}</textarea></label>
- <div class=row><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary type=submit>저장</button></div></form>`
+ </div>
+ <div class="row formActions"><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary type=submit>저장</button></div></form>`
  const form=modal.querySelector('form'),file=form.elements.portrait,submit=form.querySelector('[type=submit]')
- const preview=()=>form.querySelector('#sample').innerHTML=face(i,photo)
- preview()
  const clear=form.querySelector('#clearPhoto')
+ function preview(){
+   form.querySelector('#sample').innerHTML=face(i,photo,form.elements.nickname.value)
+   form.querySelector('.upload span').textContent=photo?'이미지 변경':'이미지 선택'
+   clear.hidden=!photo
+ }
+ form.elements.nickname.oninput=()=>{if(!photo)preview()}
+ preview()
  clear.onclick=()=>{photo='';file.value='';preview()}
  file.onchange=async()=>{
    const f=file.files[0]
@@ -961,11 +1177,12 @@ function editProfile(i){
  }
  modal.showModal()
  form.elements.nickname.focus()
+ modal.scrollTop=0
 }
-const nodeGap=44
-const nextY=n=>n.y+Math.max(stepY,heightOf(n)+nodeGap)
+const firstNodeY=64,nodeGap=8,framePad=24,addSpace=12+32
+const nextY=n=>n.y+heightOf(n)+nodeGap
 const sameLane=(a,b)=>a.x<b.x+(b.w||248)&&b.x<a.x+(a.w||248)
-function makeRoom(frameId,changed,after){
+function makeRoom(frameId,changed,after,fitFirst=false){
  const f=get(frameId)
  const cards=data.nodes.filter(n=>n.f===frameId).sort((a,b)=>a.y-b.y)
  if(after){
@@ -976,17 +1193,19 @@ function makeRoom(frameId,changed,after){
      for(const n of below)n.y+=shift
    }
  }
+ const latest=latestByFrame().get(frameId)
  const growing=[]
  for(const n of cards){
    const oldY=n.y
    for(const above of growing){
-     if(sameLane(above,n))n.y=Math.max(n.y,above.y+heightOf(above)+nodeGap)
+     if(sameLane(above,n))n.y=Math.max(n.y,nextY(above)+(above===latest?addSpace:0))
    }
-   if(n===changed||oldY!==n.y||(!changed&&n.notes.length)||(after&&n.y>changed.y&&sameLane(changed,n)))growing.push(n)
+   if(n===changed||oldY!==n.y||(!changed&&(n.notes.length||n===latest))||(after&&n.y>changed.y&&sameLane(changed,n)))growing.push(n)
  }
- if(!f||!growing.length)return
+ if(!f||!cards.length)return
  const bottom=f.y+f.h
- const growth=Math.max(0,...growing.map(n=>n.y+heightOf(n)+nodeGap-bottom))
+ const required=Math.max(...cards.map(n=>n.y+heightOf(n)+(n===latest?addSpace:0)))+framePad
+ const growth=fitFirst?required-bottom:Math.max(0,required-bottom)
  if(!growth)return
  f.h+=growth
  const below=new Set(data.frames.filter(g=>g.y>=bottom&&sameLane(f,g)).map(g=>g.id))
@@ -996,14 +1215,39 @@ function insertAfter(id){
  const anchor=get(id)
  edit(null,{f:anchor.f,w:anchor.w,notes:[],body:'',cast:[]},anchor)
 }
+// Mirror line wrapping for the bullet gutter without changing native text editing or saved notes.
+function attachNoteMarkers(field){
+ const mirror=field.parentElement.querySelector('.noteMirror')
+ function sync(){
+   mirror.style.width=field.clientWidth+'px'
+   mirror.style.transform='translateY('+-field.scrollTop+'px)'
+ }
+ function update(){
+   mirror.replaceChildren(...field.value.split('\n').map(line=>{
+     const item=document.createElement('span')
+     item.textContent=line
+     return item
+   }))
+   sync()
+ }
+ const observer=new ResizeObserver(sync)
+ observer.observe(field)
+ modal.addEventListener('close',()=>observer.disconnect(),{once:true})
+ field.addEventListener('input',update)
+ field.addEventListener('scroll',sync)
+ update()
+}
 function edit(id,fresh,after){let o=fresh||get(id),node=!!o.cast
 modal.innerHTML=`<form><h2>${node?'스토리 노드':'사건 묶음'} ${fresh?'추가':'편집'}</h2>${node?`<label>장면 설명<textarea name=body>${esc(o.body)}</textarea></label>
-<label>특이사항<textarea name=notes placeholder="한 줄에 하나씩 입력하세요">${esc(o.notes.join('\n'))}</textarea></label>
+<label for=sceneNotes>특이사항</label>
+<div class=noteField><textarea id=sceneNotes name=notes placeholder="Enter로 새 항목을 추가하세요">${esc(o.notes.join('\n'))}</textarea>
+<div class=noteClip aria-hidden=true><div class=noteMirror></div></div></div>
 등장인물<div class="row choices">${data.characters.map((p,i)=>`<label class="chip"><input type=checkbox name=cast value="${i}" ${o.cast.includes(i)?'checked':''}>${face(i)}${esc(p.name)}</label>`).join('')}</div>`:`<div class=frameFields>
 <label>번호<input type=text name=frameNumber placeholder="${num(fresh?data.frames.length:data.frames.indexOf(o))}" value="${esc(o.number||'')}" aria-describedby=numberHint></label>
 <label>제목<input required maxlength=45 name=title value="${esc(o.title)}"></label>
-</div><small id=numberHint>01-1은 세로 정렬 시 01 오른쪽에 놓여요. 비우면 자동 번호를 사용해요.</small>`}<br><div class=row><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary>저장</button></div></form>`
+</div><small id=numberHint>01-1은 세로 정렬 시 01 오른쪽에 놓여요. 비우면 자동 번호를 사용해요.</small>`}<br><div class="row formActions"><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary>저장</button></div></form>`
 modal.showModal()
+if(node)attachNoteMarkers(modal.querySelector('[name=notes]'))
 modal.querySelector('textarea,input').select()
 modal.querySelector('form').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);record();if(!node){
  o.title=fd.get('title').trim()||'제목 없음'
@@ -1022,7 +1266,7 @@ if(fresh){
  }else{
    const f=get(o.f)
    o.x=f.x+26
-   o.y=f.y+75
+   o.y=f.y+firstNodeY
    const siblings=data.nodes.filter(n=>n.f===o.f)
    if(data.vertical||f.w<602){
      o.w=Math.max(248,Math.min(f.w-52,laneWidth-52))
@@ -1036,7 +1280,11 @@ if(fresh){
 }
 modal.close()
 mode(false)
-if(node)makeRoom(o.f,o,after)
+if(node){
+ const f=get(o.f)
+ const first=fresh&&f?.h===265&&!data.nodes.some(n=>n!==o&&n.f===o.f)&&!data.arts.some(a=>a.f===o.f)
+ makeRoom(o.f,o,after,first)
+}
 sel=o.id
 render()
 if(fresh)focusItem(o)
@@ -1046,13 +1294,14 @@ function newFrame(){edit(null,{x:topFrame().x,y:Math.max(0,...data.frames.map(f=
 function newNode(){let o=get(sel),f=o?.h?o:get(o?.f)||within((board.clientWidth/2-ox)/z,(board.clientHeight/2-oy)/z)||data.frames[0];edit(null,{f:f?.id,notes:[],body:'',cast:[]})}
 function layer(top){let o=get(sel);record();data.arts.splice(data.arts.indexOf(o),1);data.arts[top?'push':'unshift'](o);render();save()}
 function removeObject(){let o=get(sel);if(!o)return;if(o.h&&data.frames.length===1)return say('마지막 사건 묶음은 남겨 주세요.')
-record();for(let k of ['frames','nodes','arts'])data[k]=data[k].filter(n=>n!==o);for(let n of all())if(n.f===sel)delete n.f;data.edges=data.edges.filter(pair=>!pair.includes(sel));mode(false);save()}
+record();for(let k of ['frames','nodes','arts'])data[k]=data[k].filter(n=>n!==o);for(let n of all())if(n.f===sel)delete n.f;data.edges=data.edges.filter(pair=>!pair.includes(sel));mode(false);if(o.cast&&o.f){makeRoom(o.f);render()}save()}
 function addImages(list,x=board.clientWidth/2,y=board.clientHeight/2){if(editorView)return;const epoch=projectEpoch;Array.from(list).filter(f=>f.type.startsWith('image/')).forEach((file,i)=>{let reader=new FileReader();reader.onload=()=>{let img=new Image;img.onload=()=>{if(epoch!==projectEpoch||switching||editorView)return;let w=Math.min(235,275*img.width/img.height),X=(x-ox)/z+i*22,Y=(y-oy)/z+i*22;record();let o={id:data.next++,src:reader.result,w,x:X-w/2,y:Y-w*img.height/img.width/2,a:0,f:within(X,Y)?.id};data.arts.push(o);mode(false);sel=o.id;render();save()};img.onerror=()=>say('이미지를 열 수 없어요');img.src=reader.result};reader.readAsDataURL(file)})}
 files.onchange=()=>{addImages(files.files);files.value=''}
 board.ondragover=e=>e.preventDefault();board.ondrop=e=>{e.preventDefault();if(editorView||!e.dataTransfer)return;addImages(e.dataTransfer.files,e.clientX,e.clientY-board.offsetTop)}
-document.onpaste=e=>{if(finished&&!editorView&&!switching&&!publishBox.open&&!modal.open&&e.clipboardData)addImages(e.clipboardData.files)}
+document.onpaste=e=>{if(!appearanceMenu.contains(e.target)&&finished&&!editorView&&!switching&&!publishBox.open&&!modal.open&&e.clipboardData)addImages(e.clipboardData.files)}
 document.onkeydown=e=>{
  if(switching)return
+ if(!appearanceMenu.hidden&&e.key==='Escape'){appearanceClose.click();return}
  if(!finished){
    if(['ArrowUp','PageUp','Escape'].includes(e.key)){e.preventDefault();clearTimeout(settleTimer);seekCover(0);return}
    if(e.target.tagName!=='BUTTON' && ['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();enterStory()}
@@ -1068,7 +1317,7 @@ document.onkeydown=e=>{
   return
  }
  if(e.key==='Escape'){if(!resetMenu.hidden){toggleReset(false);return}closePanel();mode(false)}if(['Delete','Backspace'].includes(e.key))removeObject();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}}
-function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 카드 아래 ＋를 눌러 저장하면 바로 다음에 장면이 삽입돼요. 내용과 등장인물은 카드의 ···에서 편집하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음은 등록 순서를 따르고, 장면은 중간에 삽입한 순서도 유지해요. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 전체 보기 아이콘을 누르면 보드 전체가 보입니다. 아이콘에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
+function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>화면 설정에서 작품별 포인트 컬러를 고르거나 HEX 코드 6자리를 입력하세요. 색상은 작품과 함께 저장되고 재발행할 때 독자에게 반영돼요.</p><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 각 묶음에서 가장 최근에 추가한 카드 아래에만 ＋가 보여요. 눌러서 저장하면 그 아래에 장면이 추가돼요. 내용과 등장인물은 카드의 ···에서 편집하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음은 등록 순서를 따르고, 장면은 중간에 삽입한 순서도 유지해요. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 전체 보기 아이콘을 누르면 보드 전체가 보입니다. 아이콘에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
 function toggleReset(open){
  resetMenu.hidden=!open
  resetBtn.setAttribute('aria-expanded',String(open))

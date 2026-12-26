@@ -88,6 +88,7 @@ async function save(){
 function displayProject(project){
  workId=project.workId||crypto.randomUUID()
  data=project.data
+ showAppearance(false)
  coverSource=project.cover
  coverPhoto.hidden=!coverSource
  if(coverSource)coverPhoto.src=coverSource
@@ -181,6 +182,7 @@ async function verifyProject(project){
  if(project.cover!=='')picture(project.cover)
  const d=project.data
  check(d.title===undefined||text(d.title))
+ check(d.accent===undefined||validAccent(d.accent))
  check([d.characters,d.frames,d.nodes,d.arts,d.edges,d.leads].every(Array.isArray))
  check(d.frames.length&&Number.isSafeInteger(d.next))
  const member=i=>Number.isInteger(i)&&i>=0&&i<d.characters.length
