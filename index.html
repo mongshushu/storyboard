@@ -75,7 +75,7 @@ footer .active{background:var(--ink);color:white}
 .card p:empty{display:none}
 .card .notes{margin:9px 0 0;padding:0 0 0 17px;color:var(--accent);font-size:13px;line-height:19px;overflow-wrap:anywhere}
 .card .notes li::marker{font-size:11px}
-.card .copy{margin-right:38px;max-height:112px;overflow:auto;scrollbar-width:thin}
+.card .copy{margin-right:38px}
 .card .copy:empty{display:none}
 textarea[name=notes]{color:var(--accent);line-height:1.55}
 .sceneExcerpt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
@@ -103,7 +103,10 @@ textarea[name=notes]{color:var(--accent);line-height:1.55}
 .cast .chip{line-height:21px}
 .cast .chip{padding:0 4px}
 .cast{gap:4px;margin-left:-4px}
-.cast .add{position:sticky;right:0;margin-left:0;background:white;font-size:18px;line-height:21px;width:22px}
+.cast:empty,.linking .card>.add{display:none}
+.card{min-height:60px}
+.card>.add{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:32px;height:32px;background:white;border:1px solid var(--line);font-size:18px}
+.card>.add:is(:hover,:focus-visible){background:var(--hover);color:var(--hoverText)}
 .selected,.linking :is(.frame,.card):hover,.frame.receiving{outline:2px solid var(--accent);outline-offset:2px}
 .frame.receiving{background:#eff2fb}
 .frame.selected{outline-offset:0}
@@ -519,14 +522,20 @@ function alignStory(){
    return {a,r,overlaps,alreadyOverlapping:data.frames.filter(overlaps)}
  })
  data.vertical=true
+ for(const n of data.nodes)if(n.f)n.w=laneWidth-52
+ render() // Measure wrapped notes at the aligned width.
  function place(f,x,y){
    const members=data.nodes.filter(n=>n.f===f.id)
    for(const a of data.arts.filter(a=>a.f===f.id)){
      a.x+=x-f.x
      a.y+=y-f.y
    }
-   Object.assign(f,{x,y,w:laneWidth,h:Math.max(265,75+members.length*stepY-6)})
-   members.forEach((n,i)=>Object.assign(n,{x:x+26,y:y+75+i*stepY,w:laneWidth-52}))
+   let next=y+75
+   for(const n of members){
+     Object.assign(n,{x:x+26,y:next})
+     next=nextY(n)
+   }
+   Object.assign(f,{x,y,w:laneWidth,h:Math.max(265,next-y)})
    return y+f.h+frameGap
  }
  for(const {frame,subs} of rows){
@@ -565,7 +574,7 @@ function snapMove(o,base,dx,dy,free){
    }
    for(const n of peers){
      for(const ratio of [0,.5,1])tryLine(pos+ratio*length(o),n[coord]+ratio*length(n))
-     if(axis===1)tryLine(pos,n.y+(frames?n.h+frameGap:stepY))
+     if(axis===1)tryLine(pos,frames?n.y+n.h+frameGap:nextY(n))
    }
    if(!frames)for(const f of data.frames){
      if(axis===0)tryLine(pos,f.x+26)
@@ -660,7 +669,7 @@ function render(){
 board.classList.toggle('linking',linking)
 let box=(o,k,s,html)=>`<div class="${k} ${sel===o.id?'selected':''}" data-id="${o.id}" style="${pos(o)+s}">${html}</div>`
 world.innerHTML=data.frames.map((f,i)=>box(f,'frame','width:'+f.w+'px;height:'+f.h+'px',`<div class=group><span class=num title="${esc(frameLabel(f,i))}">${esc(frameLabel(f,i))}</span><strong>${esc(f.title)}</strong><span class=sp></span><div class=row>${castOrder([...new Set(data.nodes.filter(n=>n.f===f.id).flatMap(n=>n.cast))]).map(i=>avatar(i)).join('')}</div><button title="묶음 편집" onclick="edit(${f.id})">${icon('more')}</button></div><div class=resize data-op="frame"></div>`)).join('')+'<svg id="edges"></svg>'+
-data.nodes.map(n=>box(n,'card','width:'+(n.w||248)+'px',`<button class=edit title="노드 편집" onclick="edit(${n.id})">${icon('more')}</button>${sceneCopy(n)}<div class=cast>${n.cast.map(i=>avatar(i,true)).join('')}<button class=add title="등장인물 편집" onclick="edit(${n.id},null,true)">+</button></div>`)).join('')+
+data.nodes.map(n=>box(n,'card','width:'+(n.w||248)+'px',`<button class=edit title="노드 편집" onclick="edit(${n.id})">${icon('more')}</button>${sceneCopy(n)}<div class=cast>${n.cast.map(i=>avatar(i,true)).join('')}</div><button class=add title="다음 노드 추가" aria-label="다음 노드 추가" onclick="insertAfter(${n.id})">+</button>`)).join('')+
 data.arts.map(o=>box(o,isEmbeddedVector(o.src)?'art sample':'art','width:'+o.w+'px;transform:rotate('+o.a+'deg)',`<img draggable=false src="${esc(o.src)}">${sel===o.id?'<button class="handle turn" data-op="rotate" title="회전">'+icon('turn')+'</button><button class=handle data-op="size" title="크기 조절">'+icon('resize')+'</button>':''}`)).join('')
 if(editorView){
  for(const copy of world.querySelectorAll('.card .copy')){
@@ -674,6 +683,13 @@ if(editorView){
 }
 cardHeights.clear()
 for(const el of world.querySelectorAll('.card'))cardHeights.set(+el.dataset.id,el.offsetHeight)
+// Adjust older boards once, before the first camera fit. Later manual moves stay put.
+if(!data.expandedNotes){
+ data.expandedNotes=true
+ const groups=new Set(data.nodes.filter(n=>n.notes.length).map(n=>n.f))
+ for(const id of groups)makeRoom(id)
+ if(groups.size)return render()
+}
 draw();let o=get(sel)
 actions.hidden=!!editorView||!o||linking
 if(o)actions.innerHTML=(o.src?'<button onclick="layer(1)">맨 앞으로</button><button onclick="layer(0)">맨 뒤로</button>':'<button onclick="edit(sel)">편집</button>'+(o.h?'<button onclick="newNode()">＋ 노드</button>':''))+'<button onclick="removeObject()">삭제</button>'
@@ -803,8 +819,6 @@ let W=board.clientWidth-(panel.hidden||innerWidth<800?0:panel.offsetWidth),H=boa
 z=Math.min(1.3,(W-44)/(r-l),(H-36)/(b-t));ox=(W-(l+r)*z)/2;oy=(H-(t+b)*z)/2;transform()}
 function zoom(k,x=board.clientWidth/2,y=board.clientHeight/2){let old=z;z=Math.min(3,Math.max(.08,z*k));ox=x-(x-ox)*z/old;oy=y-(y-oy)*z/old;transform()}
 board.onwheel=e=>{
- const copy=e.target.closest('.copy')
- if(copy && !e.ctrlKey && !e.metaKey && (e.deltaY>0?copy.scrollTop+copy.clientHeight<copy.scrollHeight-1:copy.scrollTop>0))return
  e.preventDefault()
  if(!finished)return
  if(e.ctrlKey||e.metaKey)return zoom(Math.exp(-e.deltaY*.01),e.clientX,e.clientY-board.offsetTop)
@@ -948,7 +962,41 @@ function editProfile(i){
  modal.showModal()
  form.elements.nickname.focus()
 }
-function edit(id,fresh,chooseCast=false){let o=fresh||get(id),node=!!o.cast
+const nodeGap=44
+const nextY=n=>n.y+Math.max(stepY,heightOf(n)+nodeGap)
+const sameLane=(a,b)=>a.x<b.x+(b.w||248)&&b.x<a.x+(a.w||248)
+function makeRoom(frameId,changed,after){
+ const f=get(frameId)
+ const cards=data.nodes.filter(n=>n.f===frameId).sort((a,b)=>a.y-b.y)
+ if(after){
+   // Shift the column together so inserting a short scene preserves manual spacing.
+   const below=cards.filter(n=>n!==changed&&n.y>after.y&&sameLane(changed,n))
+   if(below.length){
+     const shift=Math.max(0,nextY(changed)-below[0].y)
+     for(const n of below)n.y+=shift
+   }
+ }
+ const growing=[]
+ for(const n of cards){
+   const oldY=n.y
+   for(const above of growing){
+     if(sameLane(above,n))n.y=Math.max(n.y,above.y+heightOf(above)+nodeGap)
+   }
+   if(n===changed||oldY!==n.y||(!changed&&n.notes.length)||(after&&n.y>changed.y&&sameLane(changed,n)))growing.push(n)
+ }
+ if(!f||!growing.length)return
+ const bottom=f.y+f.h
+ const growth=Math.max(0,...growing.map(n=>n.y+heightOf(n)+nodeGap-bottom))
+ if(!growth)return
+ f.h+=growth
+ const below=new Set(data.frames.filter(g=>g.y>=bottom&&sameLane(f,g)).map(g=>g.id))
+ for(const item of all())if(below.has(item.id)||below.has(item.f))item.y+=growth
+}
+function insertAfter(id){
+ const anchor=get(id)
+ edit(null,{f:anchor.f,w:anchor.w,notes:[],body:'',cast:[]},anchor)
+}
+function edit(id,fresh,after){let o=fresh||get(id),node=!!o.cast
 modal.innerHTML=`<form><h2>${node?'스토리 노드':'사건 묶음'} ${fresh?'추가':'편집'}</h2>${node?`<label>장면 설명<textarea name=body>${esc(o.body)}</textarea></label>
 <label>특이사항<textarea name=notes placeholder="한 줄에 하나씩 입력하세요">${esc(o.notes.join('\n'))}</textarea></label>
 등장인물<div class="row choices">${data.characters.map((p,i)=>`<label class="chip"><input type=checkbox name=cast value="${i}" ${o.cast.includes(i)?'checked':''}>${face(i)}${esc(p.name)}</label>`).join('')}</div>`:`<div class=frameFields>
@@ -956,8 +1004,7 @@ modal.innerHTML=`<form><h2>${node?'스토리 노드':'사건 묶음'} ${fresh?'�
 <label>제목<input required maxlength=45 name=title value="${esc(o.title)}"></label>
 </div><small id=numberHint>01-1은 세로 정렬 시 01 오른쪽에 놓여요. 비우면 자동 번호를 사용해요.</small>`}<br><div class=row><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary>저장</button></div></form>`
 modal.showModal()
-if(chooseCast)modal.querySelector('[name=cast]')?.focus()
-else modal.querySelector('textarea,input').select()
+modal.querySelector('textarea,input').select()
 modal.querySelector('form').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);record();if(!node){
  o.title=fd.get('title').trim()||'제목 없음'
  const number=fd.get('frameNumber').trim()
@@ -965,20 +1012,36 @@ modal.querySelector('form').onsubmit=e=>{e.preventDefault();let fd=new FormData(
  else delete o.number
 }
 if(node){o.body=fd.get('body');o.notes=fd.get('notes').split('\n').map(line=>line.trim()).filter(Boolean);o.cast=fd.getAll('cast').map(Number)}
-if(fresh){o.id=data.next++;if(node){let f=get(o.f);if(f){o.x=f.x+26;o.y=f.y+75
-if(data.vertical||f.w<602){
- o.w=Math.max(248,Math.min(f.w-52,laneWidth-52))
- const siblings=data.nodes.filter(n=>n.f===o.f)
- if(siblings.length)o.y=Math.max(o.y,...siblings.map(n=>n.y+stepY))
-}else while(data.nodes.some(n=>n.f===o.f&&Math.abs(n.x-o.x)<258&&Math.abs(n.y-o.y)<175)){o.x+=301;if(o.x+260>f.x+f.w){o.x=f.x+26;o.y+=195}}
-let oldBottom=f.y+f.h
-f.h=Math.max(f.h,o.y-f.y+190)
-let growth=f.y+f.h-oldBottom
-if(growth>0){
- let below=data.frames.filter(g=>g!==f&&g.y>=oldBottom&&g.x<f.x+f.w&&g.x+g.w>f.x).map(g=>g.id)
- for(let item of all())if(below.includes(item.id)||below.includes(item.f))item.y+=growth
-}}data.nodes.push(o)}else data.frames.push(o)}
-modal.close();mode(false);sel=o.id;render();if(fresh)focusItem(o);save()}}
+if(fresh){
+ o.id=data.next++
+ if(!node)data.frames.push(o)
+ else if(after){
+   o.x=after.x
+   o.y=nextY(after)
+   data.nodes.splice(data.nodes.indexOf(after)+1,0,o)
+ }else{
+   const f=get(o.f)
+   o.x=f.x+26
+   o.y=f.y+75
+   const siblings=data.nodes.filter(n=>n.f===o.f)
+   if(data.vertical||f.w<602){
+     o.w=Math.max(248,Math.min(f.w-52,laneWidth-52))
+     o.y=Math.max(o.y,...siblings.map(nextY))
+   }else while(siblings.some(n=>sameLane(n,o)&&o.y<nextY(n)&&o.y+stepY>n.y)){
+     o.x+=301
+     if(o.x+260>f.x+f.w){o.x=f.x+26;o.y+=stepY}
+   }
+   data.nodes.push(o)
+ }
+}
+modal.close()
+mode(false)
+if(node)makeRoom(o.f,o,after)
+sel=o.id
+render()
+if(fresh)focusItem(o)
+save()
+}}
 function newFrame(){edit(null,{x:topFrame().x,y:Math.max(0,...data.frames.map(f=>f.y+f.h))+frameGap,w:laneWidth,h:265,title:'새 사건'})}
 function newNode(){let o=get(sel),f=o?.h?o:get(o?.f)||within((board.clientWidth/2-ox)/z,(board.clientHeight/2-oy)/z)||data.frames[0];edit(null,{f:f?.id,notes:[],body:'',cast:[]})}
 function layer(top){let o=get(sel);record();data.arts.splice(data.arts.indexOf(o),1);data.arts[top?'push':'unshift'](o);render();save()}
@@ -1005,7 +1068,7 @@ document.onkeydown=e=>{
   return
  }
  if(e.key==='Escape'){if(!resetMenu.hidden){toggleReset(false);return}closePanel();mode(false)}if(['Delete','Backspace'].includes(e.key))removeObject();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}}
-function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음과 묶음 안 장면은 등록 순서를 따릅니다. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 전체 보기 아이콘을 누르면 보드 전체가 보입니다. 아이콘에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
+function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 카드 아래 ＋를 눌러 저장하면 바로 다음에 장면이 삽입돼요. 내용과 등장인물은 카드의 ···에서 편집하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음은 등록 순서를 따르고, 장면은 중간에 삽입한 순서도 유지해요. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 전체 보기 아이콘을 누르면 보드 전체가 보입니다. 아이콘에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
 function toggleReset(open){
  resetMenu.hidden=!open
  resetBtn.setAttribute('aria-expanded',String(open))
@@ -1018,7 +1081,7 @@ function goToView(where){
  if(where==='all')fit()
  else if(where==='first')initialView()
  else{
-   const last=data.nodes.at(-1)
+   const last=data.nodes.reduce((latest,n)=>!latest||n.id>latest.id?n:latest,null)
    if(!last)return say('아직 등록된 노드가 없어요.')
    z=Math.min(1.12,(board.clientWidth-36)/(last.w||248))
    focusItem(last)
