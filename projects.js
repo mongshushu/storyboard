@@ -2,7 +2,8 @@
 let projectDB, projectEpoch=0, switching=true, saveTicket=0, revision=0
 const projectId='storyboard:'+location.pathname.replace(/index\.html$/,'')
 const previousId=projectId+':previous'
-const snapshot=()=>({format:'storyboard',version:1,cover:coverSource,data})
+let workId=crypto.randomUUID()
+const snapshot=()=>({workId,format:'storyboard',version:1,cover:coverSource,data})
 
 // Older exports can contain URI-encoded SVG stickers. Render only as images.
 const isEmbeddedVector=src=>src.startsWith('data:image/svg+xml;charset=utf-8,')
@@ -69,6 +70,7 @@ function commitProject(project,previous){
  })
 }
 async function save(){
+ if(readingLink)return false
  const ticket=++saveTicket
  storageStatus('저장 중…')
  try{
@@ -84,6 +86,7 @@ async function save(){
  }
 }
 function displayProject(project){
+ workId=project.workId||crypto.randomUUID()
  data=project.data
  coverSource=project.cover
  coverPhoto.hidden=!coverSource
@@ -173,6 +176,7 @@ async function verifyProject(project){
   check(/^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/]+=*$/i.test(src))
   images.add(src)
  }
+ check(!project.workId||typeof project.workId==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(project.workId))
  check(project.format==='storyboard'&&project.version===1)
  if(project.cover!=='')picture(project.cover)
  const d=project.data

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; connect-src https://storyboard-publisher.minopo53.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>새 이야기 · 스토리 보드</title>
 <link rel="preload" href="fonts/WantedSansVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -260,6 +261,19 @@ header{padding-left:0}
 #cover h1{max-width:91%;font-size:clamp(40px,9vw,160px);overflow-wrap:anywhere;max-height:75%;overflow:auto}
 .coverImage:has(img[hidden]){background:linear-gradient(125deg,#161719,#494a48)}
 @media(max-width:730px){#projectName{max-width:calc(100vw - 246px)}}
+#publishBox .pubTitle{font:600 23px "Wanted Sans",sans-serif;overflow-wrap:anywhere;margin:0 0 12px}
+#publishBox .pubHead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+#publishBox .pubHead h2{margin:0;font-size:22px}
+#publishBox .pubRow{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#publishBox .pubActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#publishBox .pubActions button{font-size:13px;padding:10px}
+#publishBox .live{color:var(--accent)}
+#publishBox p{font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+#publishBox details{margin-top:22px}
+#publishBox summary{padding:14px 0;cursor:pointer}
+#publishBox [role=status]{margin:14px 0 0}
+#publishBox button:disabled{opacity:.55}
+#readWait{position:fixed;inset:0;z-index:100;background:var(--sheet);display:grid;place-items:center;text-align:center;padding:25px;line-height:1.7}
 </style>
 <section id=cover aria-label="이야기 표지">
  <div class=coverImage>
@@ -277,6 +291,7 @@ header{padding-left:0}
   <button id=projectToggle class=wordmark aria-expanded=false aria-controls=projectMenu title="프로젝트 파일 메뉴"><span id=projectName>새 이야기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden=true><path d="m5 9 7 7 7-7"/></svg></button>
   <div id=projectMenu hidden>
    <button id=renameProject>작품 제목 변경</button>
+   <button id=publishMenu>발행 관리</button>
    <button id=exportProject>프로젝트 파일 저장</button>
    <button id=importProject>프로젝트 파일 불러오기</button>
    <button id=restoreProject hidden>직전 작업 복구</button>
@@ -319,6 +334,7 @@ header{padding-left:0}
  </div>
 </footer></div>
 <input type=file id=files hidden accept="image/*" multiple><dialog id=modal></dialog><div id=toast hidden></div>
+<dialog id=publishBox></dialog><div id=readWait hidden role=status>이야기를 불러오고 있어요.</div>
 <script>
 // The cover belongs to this page load. Only the chosen image persists.
 const coverInput=new AbortController()
@@ -591,7 +607,7 @@ function sceneCopy(node){
 // Keep the editor camera and selection separate from temporary reader navigation.
 let editorView=null
 previewToggle.onclick=()=>{
- if(drag||switching)return
+ if(drag||switching||readingLink)return
  const entering=!editorView
  if(entering){
   editorView={ox,oy,z,sel,linking,start,priorView,activeProfile,open:!panel.hidden,scroll:panel.scrollTop}
@@ -936,7 +952,7 @@ record();for(let k of ['frames','nodes','arts'])data[k]=data[k].filter(n=>n!==o)
 function addImages(list,x=board.clientWidth/2,y=board.clientHeight/2){if(editorView)return;const epoch=projectEpoch;Array.from(list).filter(f=>f.type.startsWith('image/')).forEach((file,i)=>{let reader=new FileReader();reader.onload=()=>{let img=new Image;img.onload=()=>{if(epoch!==projectEpoch||switching||editorView)return;let w=Math.min(235,275*img.width/img.height),X=(x-ox)/z+i*22,Y=(y-oy)/z+i*22;record();let o={id:data.next++,src:reader.result,w,x:X-w/2,y:Y-w*img.height/img.width/2,a:0,f:within(X,Y)?.id};data.arts.push(o);mode(false);sel=o.id;render();save()};img.onerror=()=>say('이미지를 열 수 없어요');img.src=reader.result};reader.readAsDataURL(file)})}
 files.onchange=()=>{addImages(files.files);files.value=''}
 board.ondragover=e=>e.preventDefault();board.ondrop=e=>{e.preventDefault();if(editorView||!e.dataTransfer)return;addImages(e.dataTransfer.files,e.clientX,e.clientY-board.offsetTop)}
-document.onpaste=e=>{if(finished&&!editorView&&!switching&&!modal.open&&e.clipboardData)addImages(e.clipboardData.files)}
+document.onpaste=e=>{if(finished&&!editorView&&!switching&&!publishBox.open&&!modal.open&&e.clipboardData)addImages(e.clipboardData.files)}
 document.onkeydown=e=>{
  if(switching)return
  if(!finished){
@@ -944,7 +960,7 @@ document.onkeydown=e=>{
    if(e.target.tagName!=='BUTTON' && ['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();enterStory()}
    return
  }
- if(modal.open)return
+ if(modal.open||publishBox.open)return
  if(editorView){
   if(e.key==='Escape'){
    if(!resetMenu.hidden)toggleReset(false)
@@ -954,7 +970,7 @@ document.onkeydown=e=>{
   return
  }
  if(e.key==='Escape'){if(!resetMenu.hidden){toggleReset(false);return}closePanel();mode(false)}if(['Delete','Backspace'].includes(e.key))removeObject();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}}
-function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음과 묶음 안 장면은 등록 순서를 따릅니다. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 전체 보기 아이콘을 누르면 보드 전체가 보입니다. 아이콘에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
+function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음과 묶음 안 장면은 등록 순서를 따릅니다. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 전체 보기 아이콘을 누르면 보드 전체가 보입니다. 아이콘에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
 function toggleReset(open){
  resetMenu.hidden=!open
  resetBtn.setAttribute('aria-expanded',String(open))
@@ -1017,7 +1033,8 @@ function initialView(){
 }
 </script>
 <script src="projects.js"></script>
+<script src="publish.js"></script>
 <script>
-initializeProjects()
+startStoryboard()
 window.onresize=()=>{if(switching)return;priorView=null;initialView()}
 </script></html>
