@@ -64,7 +64,8 @@ footer .active{background:var(--ink);color:white}
 .group{height:64px;padding-top:10px;gap:14px}
 .num{color:var(--soft);font-weight:400;white-space:nowrap;max-width:30%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
 .frameFields{display:grid;grid-template-columns:29% 1fr;gap:14px}
-.frameFields input{margin-bottom:7px}
+.frameFields input{margin-bottom:0}
+#numberHint{display:block;margin:8px 0 24px;line-height:1.5}
 .group strong{font-size:28px;font-weight:600;letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .group .row{max-width:32%;overflow:auto;flex:none;gap:5px}
 .group button,.card button,.cast>*{flex:none}
@@ -1261,13 +1262,15 @@ modal.innerHTML=`<form><h2>${node?'스토리 노드':'사건 묶음'} ${fresh?'�
 <div class=noteClip aria-hidden=true><div class=noteMirror></div></div></div>
 등장인물<div class="row choices">${data.characters.map((p,i)=>`<label class="chip"><input type=checkbox name=cast value="${i}" ${o.cast.includes(i)?'checked':''}>${face(i)}${esc(p.name)}</label>`).join('')}</div>`:`<div class=frameFields>
 <label>번호<input type=text name=frameNumber placeholder="${num(fresh?data.frames.length:data.frames.indexOf(o))}" value="${esc(o.number||'')}" aria-describedby=numberHint></label>
-<label>제목<input required maxlength=45 name=title value="${esc(o.title)}"></label>
-</div><small id=numberHint>01-1은 세로 정렬 시 01 오른쪽에 놓여요. 비우면 자동 번호를 사용해요.</small>`}<br><div class="row formActions"><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary>저장</button></div></form>`
+<label>제목<input ${fresh?'placeholder="새 사건"':'required'} maxlength=45 name=title value="${esc(o.title)}"></label>
+</div><small id=numberHint>01-1은 세로 정렬 시 01 오른쪽에 놓여요. 비우면 자동 번호를 사용해요.</small>`}${node?'<br>':''}<div class="row formActions"><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary>저장</button></div></form>`
 modal.showModal()
 if(node)attachNoteMarkers(modal.querySelector('[name=notes]'))
-modal.querySelector('textarea,input').select()
+const field=modal.querySelector(!node&&fresh?'[name=title]':'textarea,input')
+field.focus()
+field.select()
 modal.querySelector('form').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);record();if(!node){
- o.title=fd.get('title').trim()||'제목 없음'
+ o.title=fd.get('title').trim()||(fresh?'새 사건':o.title)
  const number=fd.get('frameNumber').trim()
  if(number)o.number=number
  else delete o.number
@@ -1307,7 +1310,7 @@ render()
 if(fresh)focusItem(o)
 save()
 }}
-function newFrame(){edit(null,{x:topFrame().x,y:Math.max(0,...data.frames.map(f=>f.y+f.h))+frameGap,w:laneWidth,h:265,title:'새 사건'})}
+function newFrame(){edit(null,{x:topFrame().x,y:Math.max(0,...data.frames.map(f=>f.y+f.h))+frameGap,w:laneWidth,h:265,title:''})}
 function newNode(){let o=get(sel),f=o?.h?o:get(o?.f)||within((board.clientWidth/2-ox)/z,(board.clientHeight/2-oy)/z)||data.frames[0];edit(null,{f:f?.id,notes:[],body:'',cast:[]})}
 function layer(top){let o=get(sel);record();data.arts.splice(data.arts.indexOf(o),1);data.arts[top?'push':'unshift'](o);render();save()}
 function removeObject(){let o=get(sel);if(!o)return;if(o.h&&data.frames.length===1)return say('마지막 사건 묶음은 남겨 주세요.')
