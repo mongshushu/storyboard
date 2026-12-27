@@ -254,6 +254,17 @@ aside .scene.lead{font-size:22px;font-weight:600;gap:16px;padding:20px 25px}
 aside .scene.lead :is(svg,img){width:76px;height:76px}
 aside .scene.lead small{font-size:13px;margin-top:6px}
 aside .scene .bio{min-width:0}
+.personRow{display:flex;align-items:stretch;margin-inline:-25px;border-bottom:1px solid var(--line)}
+.personRow .scene{margin:0;width:auto;flex:1;min-width:0;border:none}
+.personRow:has(.grip) .scene{padding-right:8px}
+.grip{touch-action:none;cursor:grab;width:48px;flex:none;color:var(--soft)}
+.grip:active{cursor:grabbing}
+.personRow.moving{background:var(--ink)}
+.personRow.before{box-shadow:inset 0 2px var(--accent)}
+.personRow.after{box-shadow:inset 0 -2px var(--accent)}
+#deletePerson{width:auto;color:#a52b18;min-width:76px}
+#deletePerson:hover{color:white;background:#982719}
+@media(max-width:340px){.characterForm .formActions button{width:68px}}
 .identity.lead{grid-template-columns:110px minmax(0,1fr)}
 .identity.lead :is(svg,img){width:110px;height:110px}
 .identity.lead h2{font-size:26px}
@@ -753,9 +764,13 @@ function dismissAppearance(e){
 }
 document.addEventListener('pointerdown',dismissAppearance)
 document.addEventListener('focusin',dismissAppearance)
+function roster(){
+ const indices=data.characters.map((_,i)=>i)
+ return [...new Set([...data.leads,...(data.characterOrder||[]),...indices])]
+}
 function castOrder(ids){
  const members=new Set(ids)
- return [...data.leads.filter(i=>members.has(i)),...ids.filter(i=>!data.leads.includes(i))]
+ return roster().filter(i=>members.has(i))
 }
 function leadClass(i){return data.leads.includes(i)?' lead':''}
 let sel=null,z=1,ox=0,oy=0,drag=null,linking=false,start=null,timer,activeProfile
@@ -763,7 +778,7 @@ const all=()=>[...data.frames,...data.nodes,...data.arts],get=id=>all().find(o=>
 function say(s){toast.textContent=s;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2400)}
 const statusEl=document.querySelector('#status')
 function record(){historyStack.push(structuredClone(data));if(historyStack.length>30)historyStack.shift()}
-function undo(){if(!historyStack.length)return say('되돌릴 작업이 없어요');const layoutChanged=data.vertical!==historyStack.at(-1).vertical;data=historyStack.pop();paintAccent(projectAccent());updateTitle();sel=null;mode(false);if(layoutChanged)initialView();save()}
+function undo(){if(!historyStack.length)return say('되돌릴 작업이 없어요');const layoutChanged=data.vertical!==historyStack.at(-1).vertical;if(data.characters.length!==historyStack.at(-1).characters.length)activeProfile=undefined;data=historyStack.pop();paintAccent(projectAccent());updateTitle();sel=null;mode(false);if(layoutChanged)initialView();save()}
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;'
 function sceneText(node){
  return node.body.trim()||node.notes[0]||'내용 없는 장면'
@@ -828,7 +843,7 @@ const latest=latestByFrame()
 board.classList.toggle('linking',linking)
 let box=(o,k,s,html)=>`<div class="${k} ${sel===o.id?'selected':''}" data-id="${o.id}" style="${pos(o)+s}">${html}</div>`
 world.innerHTML=data.frames.map((f,i)=>box(f,'frame','width:'+f.w+'px;height:'+f.h+'px',`<div class=group><span class=num title="${esc(frameLabel(f,i))}">${esc(frameLabel(f,i))}</span><strong>${esc(f.title)}</strong><span class=sp></span><div class=row>${castOrder([...new Set(data.nodes.filter(n=>n.f===f.id).flatMap(n=>n.cast))]).map(i=>avatar(i)).join('')}</div><button title="묶음 편집" onclick="edit(${f.id})">${icon('more')}</button></div><div class=resize data-op="frame"></div>`)).join('')+'<svg id="edges"></svg>'+
-data.nodes.map(n=>box(n,'card','width:'+(n.w||248)+'px',`<button class=edit title="노드 편집" onclick="edit(${n.id})">${icon('more')}</button>${sceneCopy(n)}<div class=cast>${n.cast.map(i=>avatar(i,true)).join('')}</div>${latest.get(n.f)===n?`<button class=add title="다음 노드 추가" aria-label="다음 노드 추가" onclick="insertAfter(${n.id})"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6H11M6 1V11" stroke="currentColor" stroke-width="2"/></svg></button>`:''}`)).join('')+
+data.nodes.map(n=>box(n,'card','width:'+(n.w||248)+'px',`<button class=edit title="노드 편집" onclick="edit(${n.id})">${icon('more')}</button>${sceneCopy(n)}<div class=cast>${castOrder(n.cast).map(i=>avatar(i,true)).join('')}</div>${latest.get(n.f)===n?`<button class=add title="다음 노드 추가" aria-label="다음 노드 추가" onclick="insertAfter(${n.id})"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6H11M6 1V11" stroke="currentColor" stroke-width="2"/></svg></button>`:''}`)).join('')+
 data.arts.map(o=>box(o,isEmbeddedVector(o.src)?'art sample':'art','width:'+o.w+'px;transform:rotate('+o.a+'deg)',`<img draggable=false src="${esc(o.src)}">${sel===o.id?'<button class="handle turn" data-op="rotate" title="회전">'+icon('turn')+'</button><button class=handle data-op="size" title="크기 조절">'+icon('resize')+'</button>':''}`)).join('')
 if(editorView){
  for(const copy of world.querySelectorAll('.card .copy')){
@@ -1126,12 +1141,89 @@ function profiles(i){
  ${appearanceList(i)}
  `:
  `<button class=primary style="width:100%;margin:18px 0" onclick="editProfile()">＋ 캐릭터 추가</button>`+
- castOrder(data.characters.map((_,j)=>j)).map(j=>{
+ roster().map(j=>{
    const c=data.characters[j]
-   return `<button class="scene chip${leadClass(j)}" data-person="${j}" onclick="profiles(${j})">${face(j)}<span class=bio>${esc(c.name)}<small>${esc(c.role)}</small></span><span class=sp></span>↗</button>`
+   const handle=editorView?'':`<button class=grip data-index="${j}" title="같은 그룹 안에서 드래그하거나 ↑ ↓ 키로 이동" aria-label="${esc(c.name)} 순서 변경"><svg viewBox="0 0 18 18" aria-hidden=true><path d="M6 4h.1M12 4h.1M6 9h.1M12 9h.1M6 14h.1M12 14h.1" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`
+   return `<div class=personRow><button class="scene chip${leadClass(j)}" data-person="${j}" onclick="profiles(${j})">${face(j)}<span class=bio>${esc(c.name)}<small>${esc(c.role)}</small></span><span class=sp></span>↗</button>${handle}</div>`
  }).join(''))
  panel.scrollTop=scroll
  updateFocus()
+}
+function movePerson(id,to){
+ const lead=data.leads.includes(id)
+ const group=roster().filter(i=>data.leads.includes(i)===lead)
+ const from=group.indexOf(id)
+ if(editorView||from<0||to===from||to<0||to>=group.length)return
+ record()
+ group.splice(from,1)
+ group.splice(to,0,id)
+ if(lead)data.leads=group
+ else data.characterOrder=group
+ render()
+ save()
+ panel.querySelector(`.grip[data-index="${id}"]`)?.focus({preventScroll:true})
+}
+panel.addEventListener('keydown',e=>{
+ if(!e.target.matches('.grip')||!['ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ const id=+e.target.dataset.index
+ const group=roster().filter(i=>data.leads.includes(i)===data.leads.includes(id))
+ movePerson(id,group.indexOf(id)+(e.key==='ArrowUp'?-1:1))
+ document.activeElement.scrollIntoView({block:'nearest'})
+})
+panel.addEventListener('pointerdown',e=>{
+ const grip=e.target.closest('.grip')
+ if(!grip||editorView||!e.isPrimary||e.button!==0)return
+ const id=+grip.dataset.index
+ const rows=Array.from(panel.querySelectorAll('.personRow')).filter(row=>
+   row.querySelector('.scene').classList.contains('lead')===data.leads.includes(id))
+ const source=rows.indexOf(grip.parentElement)
+ if(rows.length<2)return
+ let y=e.clientY,to=source,raf
+ grip.setPointerCapture(e.pointerId)
+ rows[source].classList.add('moving')
+ function indicate(){
+   const box=panel.getBoundingClientRect()
+   const step=y<box.top+80?-9:y>box.bottom-30?9:0
+   if(step)panel.scrollTop+=step
+   rows[to].classList.remove('before','after')
+   to=rows.filter((row,index)=>{
+     const rect=row.getBoundingClientRect()
+     return index!==source&&y>=rect.top+rect.height/2
+   }).length
+   if(to!==source)rows[to].classList.add(to<source?'before':'after')
+   if(step)raf=requestAnimationFrame(indicate)
+ }
+ grip.onpointermove=event=>{
+   y=event.clientY
+   cancelAnimationFrame(raf)
+   indicate()
+ }
+ grip.onpointerup=grip.onlostpointercapture=grip.onpointercancel=event=>{
+   cancelAnimationFrame(raf)
+   grip.onpointermove=grip.onpointerup=grip.onlostpointercapture=grip.onpointercancel=null
+   rows[source].classList.remove('moving')
+   rows[to].classList.remove('before','after')
+   if(event.type==='pointerup')movePerson(id,to)
+ }
+})
+function deleteCharacter(i){
+ if(editorView||!data.characters[i])return
+ const count=data.nodes.filter(n=>n.cast.includes(i)).length
+ if(!confirm(`‘${data.characters[i].name}’ 캐릭터를 삭제할까요?\n프로필과 노드 ${count}개의 등장인물 목록에서 이 캐릭터가 삭제됩니다. 장면과 본문은 유지됩니다.\n실행 취소로 복구할 수 있습니다.`))return
+ record()
+ // Cast references are array indices. Shift only those following the removed entry.
+ const remap=ids=>ids.filter(id=>id!==i).map(id=>id>i?id-1:id)
+ data.characters.splice(i,1)
+ data.leads=remap(data.leads)
+ if(data.characterOrder)data.characterOrder=remap(data.characterOrder)
+ for(const n of data.nodes)n.cast=remap(n.cast)
+ modal.close()
+ activeProfile=undefined
+ sel=null
+ render()
+ save()
+ say('캐릭터를 삭제했어요. 실행 취소로 복구할 수 있어요.')
 }
 function editProfile(i){
  const fresh=i===undefined
@@ -1151,7 +1243,7 @@ function editProfile(i){
  <label>성격<textarea name=personality>${esc(p.personality)}</textarea></label>
  <label>배경 설정<textarea name=story>${esc(p.story)}</textarea></label>
  </div>
- <div class="row formActions"><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary type=submit>저장</button></div></form>`
+ <div class="row formActions">${fresh?'':`<button type=button id=deletePerson onclick="deleteCharacter(${i})">캐릭터 삭제</button>`}<span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary type=submit>저장</button></div></form>`
  const form=modal.querySelector('form'),file=form.elements.portrait,submit=form.querySelector('[type=submit]')
  const clear=form.querySelector('#clearPhoto')
  function preview(){
@@ -1260,7 +1352,7 @@ modal.innerHTML=`<form><h2>${node?'스토리 노드':'사건 묶음'} ${fresh?'�
 <label for=sceneNotes>특이사항</label>
 <div class=noteField><textarea id=sceneNotes name=notes placeholder="Enter로 새 항목을 추가하세요">${esc(o.notes.join('\n'))}</textarea>
 <div class=noteClip aria-hidden=true><div class=noteMirror></div></div></div>
-등장인물<div class="row choices">${data.characters.map((p,i)=>`<label class="chip"><input type=checkbox name=cast value="${i}" ${o.cast.includes(i)?'checked':''}>${face(i)}${esc(p.name)}</label>`).join('')}</div>`:`<div class=frameFields>
+등장인물<div class="row choices">${roster().map(i=>`<label class="chip"><input type=checkbox name=cast value="${i}" ${o.cast.includes(i)?'checked':''}>${face(i)}${esc(data.characters[i].name)}</label>`).join('')}</div>`:`<div class=frameFields>
 <label>번호<input type=text name=frameNumber placeholder="${num(fresh?data.frames.length:data.frames.indexOf(o))}" value="${esc(o.number||'')}" aria-describedby=numberHint></label>
 <label>제목<input ${fresh?'placeholder="새 사건"':'required'} maxlength=45 name=title value="${esc(o.title)}"></label>
 </div><small id=numberHint>01-1은 세로 정렬 시 01 오른쪽에 놓여요. 비우면 자동 번호를 사용해요.</small>`}${node?'<br>':''}<div class="row formActions"><span class=sp></span><button type=button onclick="modal.close()">취소</button><button class=primary>저장</button></div></form>`
@@ -1337,7 +1429,7 @@ document.onkeydown=e=>{
   return
  }
  if(e.key==='Escape'){if(!resetMenu.hidden){toggleReset(false);return}closePanel();mode(false)}if(['Delete','Backspace'].includes(e.key))removeObject();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}}
-function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>화면 설정에서 작품별 포인트 컬러를 고르거나 HEX 코드 6자리를 입력하세요. 색상은 작품과 함께 저장되고 재발행할 때 독자에게 반영돼요.</p><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 각 묶음에서 가장 최근에 추가한 카드 아래에만 ＋가 보여요. 눌러서 저장하면 그 아래에 장면이 추가돼요. 내용과 등장인물은 카드의 ···에서 편집하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음은 등록 순서를 따르고, 장면은 중간에 삽입한 순서도 유지해요. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 현재 위치 맞춤 버튼은 보고 있는 사건의 너비에 맞춰요. 제목이 위로 지나갔다면 읽던 노드부터 보여줘요. 버튼에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
+function help(){modal.scrollTop=0;modal.innerHTML='<h2>보드 사용법</h2><p>화면 설정에서 작품별 포인트 컬러를 고르거나 HEX 코드 6자리를 입력하세요. 색상은 작품과 함께 저장되고 재발행할 때 독자에게 반영돼요.</p><p>작품 제목 → 발행 관리에서 작가 계정으로 로그인하면 현재 작품 전체를 공유할 수 있어요. 재발행 전까지 수정본은 이 브라우저에만 남습니다. 발행 취소 후 다시 발행하면 링크가 바뀝니다.</p><p>미리보기에서는 카드를 눌러 장면 전체를 읽고, 인물을 눌러 서사를 따라갈 수 있어요. 드래그하면 캔버스만 이동해요. 편집으로 돌아가면 원래 보던 위치와 배율이 복원됩니다.</p><p>왼쪽 위 작품 제목을 누르면 제목 변경과 파일 메뉴가 열려요. 첫 사건의 ··· 버튼으로 이름을 바꾸고 하단의 노드 버튼으로 장면을 추가하세요. 각 묶음에서 가장 최근에 추가한 카드 아래에만 ＋가 보여요. 눌러서 저장하면 그 아래에 장면이 추가돼요. 내용과 등장인물은 카드의 ···에서 편집하세요. 현재 작업은 이 브라우저에 자동 저장돼요. 다른 기기에서 열거나 백업하려면 .storyboard 파일로 저장하세요. 다운로드한 파일은 자동으로 갱신되지 않아요.</p><p>파일을 열 때마다 직전 작업 한 개를 보관해요. 같은 메뉴에서 복구할 수 있어요. 바뀐 표지는 새로고침하면 보여요.</p><p>편집 중에는 위아래로 자유롭게 이동할 수 있어요. 표지를 다시 보려면 페이지를 새로고침하세요.</p><p>묶음의 ··· 에서 번호를 입력한 뒤 하단의 <b>세로 정렬</b>을 누르세요. 번호만 수정하면 현재 위치가 유지됩니다.</p><h3>원본과 서브 묶음</h3><p>하이픈 앞에 원본 번호를 그대로 쓰세요. 01-1과 01-2는 01 오른쪽에, 02-2는 02 오른쪽에 놓입니다.</p><table class=branchExample><thead><tr><th>원본</th><th>서브</th></tr></thead><tbody><tr><td>01</td><td>01-1<br>01-2</td></tr><tr><td>02</td><td>02-2</td></tr></tbody></table><p>서브는 번호순으로 아래로 쌓이고, 양쪽이 모두 끝난 뒤 다음 원본이 시작됩니다. 원본이 없으면 왼쪽에 둡니다. 원본을 만든 뒤 다시 정렬하세요.</p><p>같은 번호의 묶음은 등록 순서를 따르고, 장면은 중간에 삽입한 순서도 유지해요. 좁은 화면에서는 전체 보기로 두 열을 확인하세요.</p><h3>캐릭터 도감</h3><p>이름 오른쪽 손잡이를 끌거나 손잡이에 초점을 두고 ↑ ↓ 키를 누르면 메인과 일반 캐릭터를 각 그룹 안에서 정렬할 수 있어요. 프로필 편집에서 캐릭터를 삭제해도 장면과 본문은 남아요.</p><h3>캔버스 편집</h3><p>새로 겹치는 독립 스티커는 옆으로 옮겨요. 드래그 중 정렬선에 가까워지면 자동으로 맞춰져요. Option(Alt)을 누르면 자유롭게 움직입니다.</p><p>빈 곳을 끌어 이동하고 트랙패드로 확대하세요. 오른쪽 아래 현재 위치 맞춤 버튼은 보고 있는 사건의 너비에 맞춰요. 제목이 위로 지나갔다면 읽던 노드부터 보여줘요. 버튼에 마우스를 올리거나 터치 화면에서 옆의 화살표를 누르면 전체 보기, 마지막 노드 위치 보기, 처음 위치 보기를 선택할 수 있어요.</p><p>묶음을 선택하고 ＋ 노드를 누르세요. 노드 중심을 다른 묶음 안에 놓으면 소속이 바뀝니다. 장면의 ··· 에서 설명과 특이사항을 수정하세요. 특이사항은 줄마다 하나씩 표시됩니다.</p><p>이미지를 끌어 놓거나 붙여넣으세요. 선택 후 오른쪽 위 손잡이로 회전하고 아래 손잡이로 크기를 바꿔요.</p><p>연결을 누르고 사건 묶음의 제목 또는 노드를 출발점과 도착점 순으로 선택하세요. 같은 순서로 한 번 더 연결하면 해제돼요.</p><p>Delete로 삭제하고 ⌘Z로 되돌려요. 묶음을 삭제해도 장면은 남아요. 작업은 이 브라우저에만 저장됩니다.</p><button class=primary onclick="modal.close()">확인</button>';modal.showModal()}
 function toggleReset(open){
  resetMenu.hidden=!open
  resetBtn.setAttribute('aria-expanded',String(open))

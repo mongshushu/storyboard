@@ -187,6 +187,7 @@ async function verifyProject(project){
  check(d.frames.length&&Number.isSafeInteger(d.next))
  const member=i=>Number.isInteger(i)&&i>=0&&i<d.characters.length
  check(d.leads.every(member))
+ check(d.characterOrder===undefined||(Array.isArray(d.characterOrder)&&d.characterOrder.every(member)))
  for(const p of d.characters){
   check([p.name,p.role,p.personality,p.story].every(text))
   if(p.photo!=='')picture(p.photo)
