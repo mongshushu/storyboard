@@ -71,7 +71,7 @@ footer .active{background:var(--ink);color:white}
 .group>button{margin-right:-13px}
 .resize{position:absolute;bottom:5px;right:5px;width:16px;height:16px;border:solid var(--soft);border-width:0 1px 1px 0;cursor:nwse-resize}
 .card{width:248px;background:white;padding:16px 17px}
-.card p{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:15px;line-height:21px;word-break:keep-all;overflow-wrap:anywhere}
+.card p{margin:0;white-space:pre-wrap;color:var(--ink);font-size:15px;line-height:21px;word-break:keep-all;overflow-wrap:anywhere}
 .card p:empty{display:none}
 .card .notes{margin:9px 0 0;padding:0 0 0 17px;color:var(--accent);font-size:13px;line-height:19px;overflow-wrap:anywhere}
 .card .notes li::marker{font-size:11px}
@@ -842,10 +842,20 @@ if(editorView){
 cardHeights.clear()
 for(const el of world.querySelectorAll('.card'))cardHeights.set(+el.dataset.id,el.offsetHeight)
 // Adjust older boards once, before the first camera fit. Later manual moves stay put.
-if(!data.expandedNotes){
- data.expandedNotes=true
- const groups=new Set(data.nodes.filter(n=>n.notes.length).map(n=>n.f))
- for(const id of groups)makeRoom(id)
+if(!data.expandedNotes||!data.expandedBodies){
+ const expanded=new Set()
+ const groups=new Set()
+ for(const card of world.querySelectorAll('.card')){
+   const body=card.querySelector('p')
+   const longBody=body.offsetHeight>3*parseFloat(getComputedStyle(body).lineHeight)
+   const newLines=body.textContent.includes('\n')
+   if((!data.expandedBodies&&(longBody||newLines))||(!data.expandedNotes&&card.querySelector('.notes'))){
+     expanded.add(+card.dataset.id)
+   }
+ }
+ for(const n of data.nodes)if(expanded.has(n.id))groups.add(n.f)
+ data.expandedNotes=data.expandedBodies=true
+ for(const id of groups)makeRoom(id,null,null,false,expanded)
  if(groups.size)return render()
 }
 draw();let o=get(sel)
@@ -1035,7 +1045,7 @@ if(editorView){
 if(o&&moved){if(!o.h)o.f=dropFrame(o)?.id;save()}
 if(!moved&&o&&o.id===sel&&!o.src&&!e.target.closest("[data-op]"))return edit(sel)
 sel=o?.id||null;if(!o&&!moved)closePanel();render()}
-function focusItem(o){if(innerWidth<800)z=Math.min(1,(board.clientWidth-24)/(o.w||248));else if(data.vertical && o.cast)z=Math.min(1.12,(board.clientWidth-(panel.hidden?0:panel.offsetWidth)-44)/(o.w||248));ox=(board.clientWidth-(panel.hidden?0:panel.offsetWidth))/2-(o.x+(o.w||248)/2)*z;oy=(board.clientHeight)/2-(o.y+(heightOf(o))/2)*z;transform()}
+function focusItem(o){if(innerWidth<800)z=Math.min(1,(board.clientWidth-24)/(o.w||248));else if(data.vertical && o.cast)z=Math.min(1.12,(board.clientWidth-(panel.hidden?0:panel.offsetWidth)-44)/(o.w||248));ox=(board.clientWidth-(panel.hidden?0:panel.offsetWidth))/2-(o.x+(o.w||248)/2)*z;oy=Math.max(24,(board.clientHeight-heightOf(o)*z)/2)-o.y*z;transform()}
 function selectAppearance(id){
  const target=get(id)
  if(!target)return
@@ -1182,7 +1192,7 @@ function editProfile(i){
 const firstNodeY=64,nodeGap=8,framePad=24,addSpace=12+32
 const nextY=n=>n.y+heightOf(n)+nodeGap
 const sameLane=(a,b)=>a.x<b.x+(b.w||248)&&b.x<a.x+(a.w||248)
-function makeRoom(frameId,changed,after,fitFirst=false){
+function makeRoom(frameId,changed,after,fitFirst=false,expanded=null){
  const f=get(frameId)
  const cards=data.nodes.filter(n=>n.f===frameId).sort((a,b)=>a.y-b.y)
  if(after){
@@ -1200,11 +1210,12 @@ function makeRoom(frameId,changed,after,fitFirst=false){
    for(const above of growing){
      if(sameLane(above,n))n.y=Math.max(n.y,nextY(above)+(above===latest?addSpace:0))
    }
-   if(n===changed||oldY!==n.y||(!changed&&(n.notes.length||n===latest))||(after&&n.y>changed.y&&sameLane(changed,n)))growing.push(n)
+   const resized=expanded?expanded.has(n.id):n===changed||(!changed&&(n.notes.length||n===latest))
+   if(resized||oldY!==n.y||(after&&n.y>changed.y&&sameLane(changed,n)))growing.push(n)
  }
  if(!f||!cards.length)return
  const bottom=f.y+f.h
- const required=Math.max(...cards.map(n=>n.y+heightOf(n)+(n===latest?addSpace:0)))+framePad
+ const required=Math.max(...(expanded?growing:cards).map(n=>n.y+heightOf(n)+(n===latest?addSpace:0)))+framePad
  const growth=fitFirst?required-bottom:Math.max(0,required-bottom)
  if(!growth)return
  f.h+=growth
